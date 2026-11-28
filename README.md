@@ -85,17 +85,31 @@ Bu depo arkadaşımın kodunu içermez; iki alt sistem yalnızca aşağıdaki
 
 ## Başarı ölçütleri
 
-Hedef değerler danışmanla belirlenecek (`___`).
+Hedefler **öneridir**; danışmanla kesinleştirilecek. Dayanağı olmayan hedef `___` bırakıldı.
 
-| Ölçüt | Nasıl ölçülür | Hedef |
+| Ölçüt | Nasıl ölçülür | Önerilen hedef |
 |---|---|---|
-| **Darbe tespit duyarlılığı** | Etiketli test kümesinde (bkz. *Etiketli test kümesi*) "darbe" etiketli olayların yazılım tarafından darbe olarak sınıflandırılma oranı: DP / (DP + YN) | en az % ___ |
-| **Yanlış alarm oranı** | Aynı kümede "darbe değil" etiketli olayların yanlışlıkla darbe sayılma oranı: YP / (YP + DN) | en çok % ___ |
-| **Uyarı gecikmesi** | Olayın son paketinin bilgisayara ulaştığı an ile risk renginin ekranda güncellendiği an arasındaki süre; kod içi zaman damgasıyla, en az ___ olay üzerinden ortanca ve en kötü değer | en çok ___ ms |
+| **Darbe tespit duyarlılığı** | Gerçek etiketli kayıtta (bkz. *Kayıt protokolü*) planlanan darbelerin yazılım tarafından darbe olarak sınıflandırılma oranı: DP / (DP + YN). Kartın tetiği hiç gelmeyen darbeler de YN sayılır. | **en az %69**, ve 30 darbelik kayıtta %95 güven aralığının alt sınırı da %69'un üzerinde olmalı (bu, 30 darbeden en az 26'sının doğru bulunması demek) |
+| **Yanlış alarm oranı** | Aynı kayıtta "darbe değil" olayların yanlışlıkla darbe sayılma oranı: YP / (YP + DN) | en çok % ___ |
+| **Uyarı gecikmesi** | Olayın son paketinin bilgisayara ulaştığı an ile risk renginin ekranda güncellendiği an arasındaki süre; kod içi zaman damgasıyla, en az ___ olay üzerinden ortanca ve en kötü değer | yazılım payı en çok ___ ms; uçtan uca (kask → ekran) en çok **200 ms** |
 
 DP: doğru pozitif, YN: yanlış negatif, YP: yanlış pozitif, DN: doğru negatif.
-Kaskta darbenin olduğu an ile ekran arasındaki **uçtan uca** gecikme, arkadaşımın ölçeceği
-kablosuz iletim süresiyle birlikte raporlanır.
+
+**Hedeflerin dayanağı** (literatür tablosu: *Literatür ve özgünlük*):
+
+- **Duyarlılık ≥ %69:** Literatür tablosundaki derleme [3], giyilebilir MEMS sistemlerinde
+  temas olaylarını yakalama oranını (recall) erkek sporcularda %69, kadınlarda %45 olarak
+  bildiriyor. Öneri, mevcut sistemlerin bildirilen en iyi değerinin altında kalmamak. Örnek
+  sayısı da buna göre seçildi: 10 darbeyle %69'u kanıtlamak için 10'unun da doğru bulunması
+  gerekir (Clopper–Pearson alt sınırı ≈ %69); kayıt protokolündeki 30 darbede en az 26 doğru
+  yeterlidir (alt sınır ≈ %69,3).
+- **Yanlış alarm: `___`.** Tablodaki çalışmaların hiçbiri yanlış alarm oranı bildirmiyor;
+  [3] yalnızca eşiklerin cinsiyete ve mevkiye göre değiştiğini söylüyor. Kaynak bulunana ya
+  da danışmanla karar verilene kadar boş bırakıldı.
+- **Gecikme:** Literatür tablosunda gecikme değeri yok; en yakın çalışma [1] verileri seanstan
+  sonra alıyor. Uçtan uca 200 ms, literatür değil, **ekibin kendi tasarım hedefidir**
+  (arkadaşımın README'si, "5. Kablosuz paket sözleşmesi": "hedef uçtan uca gecikme ≤ 200 ms").
+  Bu bütçeden yazılımın payı, kablosuz iletim süresi ölçüldükten sonra belirlenecek (`___`).
 
 ### Ek doğrulama ölçütleri
 
@@ -478,22 +492,96 @@ tek eksende 200 g'yi aşıp kırpılan darbe, 16 g'lik sert baş hareketi. Olayl
 normal hattından geçer ve README'deki CSV biçiminde kaydedilir; `etiket` sütunu doludur.
 Gerçek parametreler `_tanim.csv` dosyasındadır. Aynı tohum her seferinde aynı dosyayı üretir.
 
-**2. Gerçek küme (sensör gelince):**
-
-- *Darbe örnekleri:* Normal antrenman/sparring seansı sırasında kayıt alınır ve seans
-  videoyla çekilir. Seanstan sonra her olay, `pc_zamani` ile videodaki an eşleştirilerek
-  arayüzdeki "Darbe / Darbe değil" düğmeleriyle etiketlenir. Projede sporcuya özel darbe
-  testi yapılmaz; yalnız olağan seanslardaki darbeler kullanılır.
-- *Darbe değil örnekleri:* Kask sporcuda değilken ya da sporcu dinlenirken bilinçli olarak
-  üretilir: kask kutusuna parmakla vurma, kaskı takıp çıkarma, kaskı masaya bırakma, sert
-  baş hareketleri (eskiv, kafa sallama). Bu olayların etiketi kayıt anında bellidir.
-- Her iki türden en az 10'ar olay toplanır; gerçek etiketli küme de aynı CSV biçiminde
-  `data\ornek\` altına konur (sporcu kodu ile, isimsiz).
+**2. Gerçek küme (sensör gelince):** aşağıdaki *Kayıt protokolü* ile alınır. Darbeler insan
+üzerinde değil, kaska takılı bir mankende uygulanır.
 
 **Sınırlama:** 10 + 10 örnek ilk sınama içindir, ölçütü kesin kanıtlamaya yetmez. Örneğin 10
 darbenin 10'u doğru bulunsa bile duyarlılığın %95 güven aralığının alt sınırı ≈ %69'dur
 (Clopper–Pearson); 10 darbe olmayan olayın hiçbiri alarm vermese bile yanlış alarm oranının
 üst sınırı ≈ %31'dir. Hedef değerler belirlenirken gereken örnek sayısı da buna göre seçilmeli.
+
+## Kayıt protokolü (gerçek etiketli kayıt)
+
+Amaç: Sensör kartı gelince darbe ayrımının duyarlılık ve yanlış alarm oranını ölçecek, kartın
+sonuçlarını bağımsız hesapla karşılaştıracak ilk **gerçek etiketli** kaydı almak. Kayıt
+arkadaşımla (donanım) birlikte yapılır; süre yaklaşık 30–40 dakika.
+
+### Güvenlik
+
+- **Hiçbir darbe insan başına uygulanmaz.** Kask, sabitlenmiş bir kafa mankenine (boks mankeni
+  ya da kafa modeli) takılır; darbeler mankene eldivenli yumrukla ya da darbe pediyle uygulanır.
+- Sarkaç testi ve sporcu düşürme yoktur.
+- Manken devrilmeyecek şekilde sabitlenir; vuran kişi boks eldiveni takar.
+- "Kaskı bırakma" olayında kask boştur ve en çok 30 cm yükseklikten bırakılır.
+- Lityum pil her bloktan önce gözle kontrol edilir (şişme, ezilme, ısınma); hasarlı pille kayıt
+  yapılmaz, kart kaskın içinde sabit ve yalıtılmış olmalıdır.
+- Gönüllü (6. blok) kaskı yalnızca baş hareketi için takar; ona hiçbir temas olmaz.
+
+### Başlamadan önce
+
+- [ ] Sensörün kasktaki yeri ve X/Y/Z eksenlerinin yönü fotoğraflanır (`docs/` klasörüne).
+- [ ] Kartın kalibrasyon sabitleri ve tetik eşiği arkadaşımdan alınır, seans notuna yazılır.
+- [ ] Alıcı kart bilgisayara takılı; uygulamada kaynak olarak COM portu seçili, bağlantı yeşil,
+  DURUM paketleri geliyor, "CSV kaydet" işaretli.
+- [ ] Sporcu kodu olarak **S90** (düzenek kaydı; S90–S99 düzenek kayıtlarına ayrıldı), seans
+  türü "antrenman" seçilir.
+- [ ] Telefon kamerası mankeni ve uygulama ekranını birlikte görecek şekilde kayda başlar.
+
+### Olaylar ve tekrar sayısı
+
+Her satır bir **blok**dur. Blok numarası arayüzdeki **Raunt** alanına yazılır; böylece CSV'deki
+her olayın hangi bloktan geldiği bellidir. Tekrarlar arasında en az 3 saniye beklenir.
+
+| Blok | Etiket | Olay | Nasıl | Tekrar |
+|---|---|---|---|---|
+| 1 | darbe | önden düz yumruk | mankenin yüzüne/alnına, eldiven ya da pedle | 10 |
+| 2 | darbe | yandan kroşe | 5 sağdan, 5 soldan | 10 |
+| 3 | darbe | alttan / üstten | 5 aparkat, 5 üstten | 10 |
+| 4 | darbe değil | sensöre tıklama | parmakla kaskın sensör bölgesine | 10 |
+| 5 | darbe değil | kaskı bırakma | kask boşken 20–30 cm'den masaya | 10 |
+| 6 | darbe değil | sert baş hareketi | gönüllü kaskı takar; eskiv, kafa sallama; temas yok | 10 |
+
+Darbe bloklarında her 10 tekrarın yaklaşık 4'ü hafif, 3'ü orta, 3'ü sert vurulur; şiddet
+öznel olarak blok formuna yazılır. Toplam 30 darbe + 30 darbe değil.
+
+### Etiketleme
+
+1. **Kayıt anında:** Her olay listeye düşünce arayüzdeki **Darbe / Darbe değil** düğmesine
+   basılır (blokun etiketi).
+2. **Blok formu:** Her blok için elle bir satır doldurulur; özellikle **tetiği gelmeyen**
+   darbeler sayılır, çünkü bunlar da kaçırılmış darbedir (duyarlılıkta YN).
+3. **Video ile kontrol:** Kayıttan sonra `pc_zamani` ile video eşleştirilir. Beklenmeyen bir
+   olay (ör. mankenin sallanıp ikinci kez çarpması) varsa etiket boş bırakılır ve `not`
+   sütununa yazılır.
+
+### Dosyalar
+
+| Dosya | İçerik |
+|---|---|
+| `S90_<tarih>_<saat>_seans.csv`, `_olaylar.csv`, `_ham.csv` | uygulamanın yazdığı kayıt (README > CSV kayıt formatı) |
+| `S90_<tarih>_<saat>_bloklar.csv` | elle doldurulan blok formu, sütunlar: `blok;etiket;olay;siddet_hafif;siddet_orta;siddet_sert;planlanan;listede_gorulen;tetik_yok;not` |
+| `docs/duzenek_<tarih>.jpg` | sensör yeri ve eksen fotoğrafı |
+
+Kayıt kontrol edildikten sonra `data/kayitlar/`'dan `data/ornek/`'e kopyalanıp depoya eklenir
+(düzenek kaydı olduğu için kişisel veri içermez). Değerlendirme:
+`python araclar\ayrim_degerlendir.py --kayit data\ornek\S90_..._olaylar.csv` ve MATLAB'da
+`capraz_dogrulama` (`KAYIT` değişkeni yeni kayda göre değiştirilir).
+
+### Arkadaşımdan (donanım) beklenenler
+
+- Alıcının **çerçeveli USB çıkışı** (`AA 55` + uzunluk + yük + CRC; bkz. *Arayüz sözleşmesi*)
+- ADXL375 **kalibrasyon sabitleri** ve kayıt sırasındaki **tetik eşiği**
+- Sensörün kasktaki **montajı ve eksen yönleri**
+
+## MATLAB çapraz doğrulama (ertelendi)
+
+HIC15 ve filtre hesabının MATLAB'da bağımsız olarak yeniden yapılması planlandı ancak
+**ertelendi**. Bu sürede bağımsız doğrulama Python içinde iki ayrı uygulamayla sürüyor
+(kartın hesabını taklit eden simülatör kodu ile `src/darbe/hesap.py`) ve sonucu elle
+hesaplanabilen sentetik darbelerle test ediliyor (`tests/test_hesap.py`).
+
+İki filtre kesim frekansının (500 Hz ve 1000 Hz) Python'daki karşılaştırması için:
+`python araclar\filtre_karsilastirma.py` → `data/ornek/<kayıt>_python_filtre.csv`.
 
 ## Klasör yapısı
 
@@ -524,6 +612,7 @@ python araclar\analiz_ornekleme.py
 python araclar\simulator_dene.py
 python araclar\etiketli_test_kumesi.py
 python araclar\ayrim_degerlendir.py
+python araclar\filtre_karsilastirma.py
 python calistir.py
 ```
 
@@ -546,8 +635,9 @@ Gerçek cihaza geçiş tek ayardır: `python araclar\simulator_dene.py --port CO
 - [x] Darbe / darbe değil ayrımı (ilk sürüm) ve etiketli kümede duyarlılık / yanlış alarm ölçümü
 - [ ] Ayrımın gerçek etiketli kayıtlarda ölçülmesi ve eşiklerin ayarlanması
 - [ ] Uyarı gecikmesinin ölçülmesi
-- [ ] MATLAB: CSV okuma, bağımsız HIC15, çapraz doğrulama, filtre/eşik karşılaştırması
-- [ ] Başarı ölçütlerinin hedef değerleri (danışmanla)
+- [ ] MATLAB: CSV okuma, bağımsız HIC15 ve filtre, Python ile çapraz doğrulama (ertelendi)
+- [x] Kayıt protokolü
+- [x] Başarı ölçütleri için kaynaklı hedef önerisi (danışmanla kesinleşecek)
 - [ ] Donanımdan beklenenler: kalibrasyon sabitleri, eksen yönleri, çerçeveli USB çıkışı
 - [ ] İlk gerçek kayıt, seri porta geçiş ve gerçek etiketli küme
 - [ ] Risk eşikleri için kaynaklı literatür taraması (danışmanla karar)

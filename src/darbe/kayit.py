@@ -82,11 +82,12 @@ def olay_satiri(s: OlaySonucu, pc_zamani: datetime, raunt: int) -> dict:
                  py_yukseklik_der=p.yukseklik_der, py_tepe_jiro_dps=p.tepe_jiro_dps,
                  py_darbe_suresi_ms=p.darbe_suresi_ms, py_delta_v_m_s=p.delta_v_m_s,
                  py_hic15=p.hic15, py_hic_bas_ms=p.hic_bas_ms, py_hic_bit_ms=p.hic_bit_ms,
+                 py_seviye=p.seviye,
                  fark_tepe_yuzde=s.fark_tepe_yuzde, fark_hic_yuzde=s.fark_hic_yuzde,
                  fark_delta_v_yuzde=s.fark_delta_v_yuzde)
     if s.ayrim is not None:
         d.update(py_darbe_mi=int(s.ayrim.darbe_mi), py_ayrim_kurali=s.ayrim.kural)
-    return d                      # py_seviye: eşikler belirlenene kadar boş
+    return d
 
 
 class SeansKaydi:

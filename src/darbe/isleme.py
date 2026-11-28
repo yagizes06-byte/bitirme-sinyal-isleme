@@ -36,6 +36,7 @@ class PySonuc:
     hic15: float
     hic_bas_ms: float
     hic_bit_ms: float
+    seviye: int = 0              # kartla aynı kural (hesap.seviye_tepe)
 
 
 @dataclass
@@ -90,7 +91,10 @@ def olayi_degerlendir(olay: Olay, kal: Kalibrasyon = Kalibrasyon(),
                  tepe_jiro_dps=float(hesap.bileske(w).max()),
                  darbe_suresi_ms=hesap.darbe_suresi_s(a) * 1000.0,
                  delta_v_m_s=hesap.delta_v(a).delta_v_m_s,
-                 hic15=h.hic, hic_bas_ms=h.t1_s * 1000.0, hic_bit_ms=h.t2_s * 1000.0)
+                 hic15=h.hic, hic_bas_ms=h.t1_s * 1000.0, hic_bit_ms=h.t2_s * 1000.0,
+                 # doyma için tavan LSB henüz bilinmiyor; kartın doyma bayrağı kullanılır
+                 seviye=hesap.seviye_tepe(tepe.tepe_g,
+                                          bool(olay.ozet and olay.ozet.adxl_doydu)))
     return OlaySonucu(olay.olay_no, "tamam", olay.ozet, py, a, w, ham,
                       ayrim=siniflandir(a, ayrim_esik))
 

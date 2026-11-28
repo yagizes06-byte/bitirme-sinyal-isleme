@@ -143,7 +143,8 @@ class AnaPencere(QMainWindow):
         self.uyari.setStyleSheet("color: #c62828; font-weight: bold;")
         d.addWidget(self.uyari)
         d.addStretch(1)
-        not_ = QLabel("Bu gösterge teşhis değildir; darbe şiddetine dayalı risk göstergesidir.")
+        not_ = QLabel("Bu gösterge teşhis değildir; darbe şiddetine dayalı risk göstergesidir. "
+                      "Seviye: tepe ivme ≥ 66 g Sarı, > 106 g Kırmızı (danışman onayı bekliyor).")
         not_.setWordWrap(True)
         not_.setStyleSheet("color: gray;")
         d.addWidget(not_)
@@ -266,8 +267,7 @@ class AnaPencere(QMainWindow):
         self.hic_bolge.setVisible(False)
         self._lamba_boya(None, "—")
         self.lamba_alt.setText("Darbe bekleniyor")
-        self.uyari.setText("Simülatör: seviye eşikleri geçicidir, gerçek eşik değildir."
-                           if ad == "sim" else "")
+        self.uyari.setText("")
         self.dosya_etiket.setText(f"Kayıt: {kayit.olaylar_yolu}" if kayit else "Kayıt kapalı")
         self._kontrolleri_ayarla(True)
         self.zamanlayici.start(PERIYOT_MS)
@@ -362,7 +362,7 @@ class AnaPencere(QMainWindow):
         d["py_hic"].setText(_s(p.hic15 if p else None))
         d["fark"].setText(f"{_s(s.fark_hic_yuzde, 2)} %")
         if self.seans is not None and isinstance(self.seans.kaynak, SimulatorKaynak):
-            uyarilar.append("Simülatör: seviye eşikleri geçicidir, gerçek eşik değildir.")
+            uyarilar.append("Simülatör verisi (gerçek ölçüm değil).")
         self.uyari.setText("\n".join(uyarilar))
         if s.durum == "tamam":
             b = hesap.bileske(s.a_g)
@@ -432,7 +432,7 @@ class AnaPencere(QMainWindow):
         c = se.sayaclar()
         self.sayac_etiket.setText(
             f"Paket: ÖZET {c['paket_ozet']}, DURUM {c['paket_durum']}, HAM {c['paket_ham']}\n"
-            f"Kayıp paket (sira_no): {c['kayip_sira_no']}\n"
+            f"Kayıp paket (sira_no): {c['kayip_sira_no']}   Geç kopya: {c['gec_kopya']}\n"
             f"CRC hatası: {c['crc_hatasi']}   Atlanan bayt: {c['atlanan_bayt']}\n"
             f"Olay: tamam {c['olay_tamam']}, eksik {c['olay_eksik']}")
         o = se.ozet()

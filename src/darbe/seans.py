@@ -69,7 +69,8 @@ class Seans:
         return {"cerceve_gecerli": c.gecerli, "crc_hatasi": c.crc_hatasi,
                 "atlanan_bayt": c.atlanan_bayt, "cozum_hatasi": c.cozum_hatasi,
                 "paket_ozet": b.ozet, "paket_durum": b.durum, "paket_ham": b.ham_parca,
-                "kayip_sira_no": b.kayip_sira_no, "olay_tamam": b.tamam_olay,
+                "kayip_sira_no": b.kayip_sira_no, "gec_kopya": b.gec_kopya,
+                "olay_tamam": b.tamam_olay,
                 "olay_eksik": b.eksik_olay}
 
     def ozet(self) -> dict:

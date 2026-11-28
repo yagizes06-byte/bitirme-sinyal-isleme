@@ -224,3 +224,15 @@ def test_ham_zamani_ozet_zamaniyla_ayni_us():
     o = ornek_ozet(sira_no=20)
     parcalar = olayi_parcala(20, o.zaman_damgasi_us, rastgele_ornekler(PENCERE))
     assert all(coz(paketle(p)).tetik_zamani_us == 123_456_789 for p in parcalar)
+
+
+def test_tamamlanan_olaya_gec_gelen_kopya_yeni_olay_acmaz():
+    # Verici onayı kaybolan parçayı yeniden yollar; olay tamamlandıktan sonra gelen kopya
+    # yok sayılmalı (yoksa yeni ve eksik bir olay açılır).
+    b = OlayBirlestirici(zaman_asimi_s=1.0)
+    parcalar = olayi_parcala(30, 0, rastgele_ornekler(PENCERE))
+    biten = [o for p in [ornek_ozet(sira_no=30)] + parcalar for o in b.ekle(p, 0.0)]
+    assert len(biten) == 1
+    assert b.ekle(parcalar[7], 0.2) == [] and b.ekle(ornek_ozet(sira_no=30), 0.2) == []
+    assert b.zaman_asimi_kontrol(5.0) == []                # eksik olay oluşmadı
+    assert b.sayac.gec_kopya == 2 and b.sayac.eksik_olay == 0

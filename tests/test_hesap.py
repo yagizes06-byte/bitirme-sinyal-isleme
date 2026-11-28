@@ -15,7 +15,7 @@ import pytest
 
 from darbe.hesap import (
     G0, Kalibrasyon, bileske, darbe_suresi_s, delta_v, fiziksele_cevir, hic15, seviye,
-    tepe_ve_yon, yon_acilari,
+    seviye_tepe, tepe_ve_yon, yon_acilari,
 )
 from darbe.sentetik import (
     X_YILDIZ, hic_dikdortgen, hic_ucgen, hic_yarim_sinus, kirp, ornekle, vektor_darbe,
@@ -158,3 +158,10 @@ def test_kirpilma_tepe_ve_hici_dusurur():
     ak = kirp(a, 200.0)
     assert bileske(ak).max() == pytest.approx(200.0)
     assert hic15(bileske(ak), fs).hic < hic15(bileske(a), fs).hic
+
+
+def test_seviye_tepe_karttaki_kural():
+    # Sarı >= 66 g, Kırmızı > 106 g (kartla aynı); ADXL doyduysa en az Sarı
+    assert seviye_tepe(65.99) == 0 and seviye_tepe(66.0) == 1
+    assert seviye_tepe(106.0) == 1 and seviye_tepe(106.01) == 2
+    assert seviye_tepe(30.0, doydu=True) == 1 and seviye_tepe(150.0, doydu=True) == 2

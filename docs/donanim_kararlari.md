@@ -69,6 +69,56 @@ henüz açık olan soruları tutar.
 | Alıcının açılış metni | USB çerçeveli alıcı kodu yazılınca (öneri: 0 satır) |
 | Gecikme, menzil, kayıp oranı | ESP-NOW testi ve osiloskop ölçümü |
 
+## Kartın durumu (breadboard testi, 26.11.2026)
+
+Kaynak: donanım ekibinin breadboard testi sonrası değerlendirmesi.
+
+### Sözleşmeye göre durum (28.11.2026 güncellemesi)
+
+Donanım ekibi eksiklerin kodunu yazdı (`09_darbe_verici`, `10_cerceveli_alici`). Bilgisayarda,
+kartın taklidiyle doğrulandı; **kartta henüz çalıştırılmadı** (derleme, hesap süresi ve gerçek
+kayıp bilinmiyor). Yazılım tarafında bu taklit testleri yeniden çalıştırıldı:
+hesap 300 + 300 olayda ÖZET'in 8 sayısal alanında uyuşmazlık 0; uçtan uca (%15 paket, %30 onay
+kaybı taklidi) 3 olayın 3'ü 26/26 parça, CRC hatası 0, kart ile Python arasında fark yok.
+
+| Konu | Sözleşme | Kart kodunda (bilgisayarda denendi) | Kartta |
+|---|---|---|---|
+| USB çıkışı | `AA 55` + uzunluk + yük + CRC | yazıldı; alıcı art arda gelen birebir aynı paketi bir kez iletiyor | denenmedi |
+| DURUM (0x02) | 1 s | yazıldı; TEST paketi kaldırıldı, bit4 ayrılmış | denenmedi |
+| HAM (0x03) + tetik öncesi tampon | 160 + 320 örnek, 26 parça | 512 örneklik halka tampon; `tetik_zamani_us` var | denenmedi |
+| hic15 | ×10, dikdörtgen | `_kart_hesabi` ile aynı döngüler | denenmedi |
+| delta_v | vektör integrali, `a_ref` çıkarılarak | ortak tanım, aralık eşiği 2 g (geçici) | denenmedi |
+| seviye | tepe 66 / 106 g | yazıldı (yazılım tarafı da aynı kurala geçti) | denenmedi |
+| pil_mv | mV | kod hazır; SuperMini'de pil ölçüm devresi yok, bölücü takılana kadar 0 | — |
+| zaman_damgasi_us | eşiği ilk aşan örneğin anı | okuma anından FIFO'da bekleyen örnek / 3190 s geri gidiliyor | denenmedi |
+| Yeniden gönderme | — | unicast'e geçildi; onaylanmayan paket en çok 3 kez yeniden gönderiliyor | gerçek kayıp ölçülecek |
+| Kalibrasyon | sabit, 6 yönlü | şimdilik 20,5 LSB/g, ofset 0 (iki tarafta aynı) | 6 yönlü kalibrasyon bekleniyor |
+
+**Yeni sınırlama — tetiğin kapalı kaldığı süre:** Pencere dolduktan sonra hesap ve 27 paketin
+gönderimi bitene kadar yeni tetik kapalı. Taklitte bu süre olay başına ≈ 54–65 ms, yani tetikten
+sonra toplam ≈ 155–165 ms yeni darbe algılanamıyor; ilk darbeden 150 ms sonra gelen ikinci darbe
+kaçtı. Kombinasyon vuruşlarını etkileyebilir; kart her olayda bu süreyi yazıyor, kartta ölçülünce
+karar verilecek.
+
+**"9 vuruş 10 olay" konusu:** Önerdiğimiz "100 ms içindeki ikinci aşım aynı olaya dahil" kuralı
+bunu çözmüyor; kart zaten böyle çalışıyordu ve logdaki en kısa olay aralığı 203 ms. Fazladan olay
+ya gerçek bir vuruş ya da 200 ms'den sonra gelen bir sekme; aralıklı vuruşlarla kontrollü bir
+testle ayrılacak.
+
+**Yazılım tarafında eklenen güvenlik:** Birleştirici, son kapanan 64 olayın numarasını tutuyor;
+bunlara geç gelen kopya parçalar yeni olay açmıyor, `gec_kopya` sayacında sayılıyor.
+
+### Ölçülenler
+
+| Ölçüm | Değer | Etkisi |
+|---|---|---|
+| ADXL375 gerçek okuma hızı | 3187,8–3191,2 örnek/s (3200'e ayarlı), FIFO taşması yok | Hesaplar 3200 Hz varsayıyor; süreler ≈ %0,3 kısa hesaplanır, HIC15 ve Δv ≈ %0,3 düşük çıkar. Kart da 3200 kullanıyorsa kart–bilgisayar karşılaştırmasını etkilemez |
+| ADXL375 durağan gürültü | veri sayfası değerinin 3,6–5 katı, nedeni bilinmiyor | Simülatördeki 0,2 g gürültü varsayımı düşük kalabilir; ayrım özellikleri (tepe genişliği, tutarlılık) gürültüden etkilenir. **Durağan ham kayıt istendi** |
+| MPU6050 okuma hızı | 991,8–994,8 okuma/s, hata 0 | Simülatördeki 1 kHz varsayımıyla uyumlu |
+| ESP-NOW kaybı | kalabalık ortamda, ≈ 20 cm: 1000 paketin 24'ünün yankısı gelmedi (gidiş-dönüş %2,4); 24'ün 20'si ≈ 5 s içinde tek patlama. Sensörsüz kontrol: %0,4 | Bir olay 27 paket. Kayıplar öbek hâlinde geldiği için bir patlama tüm olayı götürür. Öneri: kart, ESP-NOW gönderim geri bildirimine göre başarısız parçayı yeniden göndersin |
+| Tetik | denenen kodda 10 g; yeni kodda 8 g (denenmedi). Kalemle 9 vuruş 10 olay üretti | Bir vuruşun iki olay üretmesi, sözleşmedeki "tetikten sonraki 100 ms içindeki ikinci aşım aynı olaya dahil" kuralıyla önlenmeli |
+| Kalemle vuruş tepesi | 10,19–23,77 g | "Darbe değil" sınıfının tetiği geçebildiğini doğruluyor (protokolde 4. blok) |
+
 ## Raporda belirtilecek sınırlamalar
 
 - Jiro değeri ADXL375 hızında değil, I2C okuma hızında yenilenir; tepe açısal hız bu hızla sınırlıdır.

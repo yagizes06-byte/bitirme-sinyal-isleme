@@ -21,7 +21,7 @@ VARSAYIMLAR (ölçüm ya da literatür değeri DEĞİLDİR, yalnız deneme veris
   - darbe olmayan olayların biçimleri ve aralıkları (aşağıdaki HAREKET_ARALIKLARI)
   - sensör gürültüsü 0,2 g (standart sapma), yerçekimi +z yönünde 1 g
   - jiroskop 1 kHz'de yenilenir ve son değer tutulur
-  - SIM_ESIKLER_HIC: seviye için GEÇİCİ eşikler (gerçek eşikler README'de ___)
+  - seviye: kartın kuralı (tepe ivme 66 / 106 g, hesap.seviye_tepe ile aynı; kaynak README)
 """
 
 from __future__ import annotations
@@ -33,13 +33,12 @@ from typing import Optional
 
 import numpy as np
 
-from .hesap import (DV_ESIK_G_GECICI, G0, ON_TETIK_ORNEK, ORNEKLEME_HZ, TETIK_ESIGI_G,
-                    TOPLAM_ORNEK, ADXL_MAKS_G, Kalibrasyon)
+from .hesap import (DV_ESIK_G_GECICI, G0, ON_TETIK_ORNEK, ORNEKLEME_HZ, SEVIYE_KIRMIZI_G,
+                    SEVIYE_SARI_G, TETIK_ESIGI_G, TOPLAM_ORNEK, ADXL_MAKS_G, Kalibrasyon)
 from .protokol import (BAYRAK_ADXL_DOYDU, BAYRAK_MPU_DOYDU, Durum, Ozet, Paket, cercevele,
                        olayi_parcala, paketle)
 from .sentetik import darbe_sekli
 
-SIM_ESIKLER_HIC = (100.0, 400.0)      # GEÇİCİ: yalnız simülatör için, gerçek eşik değil
 JIRO_MAKS_DPS = 2000.0
 JIRO_YENILEME_HZ = 1000.0             # varsayım
 GURULTU_G = 0.2                       # varsayım
@@ -139,7 +138,7 @@ def _kart_hesabi(ham: np.ndarray, kal: Kalibrasyon, fs: float, doydu_adxl: bool,
 
     wj = max(math.sqrt(sum((ham[i][3 + k] * kal.jiro_dps_per_lsb) ** 2 for k in range(3)))
              for i in range(n))
-    sev = 2 if hic >= SIM_ESIKLER_HIC[1] else 1 if hic >= SIM_ESIKLER_HIC[0] else 0
+    sev = 2 if b[it] > SEVIYE_KIRMIZI_G else 1 if b[it] >= SEVIYE_SARI_G else 0
     if doydu_adxl:
         sev = max(sev, 1)
     u16 = lambda x: int(min(65535, max(0, round(x))))

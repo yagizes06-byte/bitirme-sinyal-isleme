@@ -64,6 +64,7 @@ def test_kart_ve_python_ayni_yontemle_ayni_sonuc():
         assert o.ozet.darbe_suresi_us / 1000 == pytest.approx(s.py.darbe_suresi_ms, abs=0.001)
         assert o.ozet.tepe_acisal_hiz_dps == pytest.approx(s.py.tepe_jiro_dps, abs=0.051)
         assert s.kart_yon_der == pytest.approx((s.py.azimut_der, s.py.yukseklik_der), abs=0.05)
+        assert o.ozet.seviye == s.py.seviye                  # aynı seviye kuralı
 
 
 def test_olculen_deger_gercek_darbeye_yakin():

@@ -342,6 +342,7 @@ class IletisimSayaclari:
     durum: int = 0
     ham_parca: int = 0
     kayip_sira_no: int = 0          # ÖZET/DURUM sira_no'sundaki boşluklar = kayıp paket
+    gec_kopya: int = 0              # tamamlanmış/kapanmış olaya geç gelen kopya parça (yok sayılır)
     tamam_olay: int = 0
     eksik_olay: int = 0
 
@@ -361,6 +362,11 @@ class OlayBirlestirici:
         self._son_sira: Optional[int] = None
         self.son_durum: Optional[Durum] = None
         self.sayac = IletisimSayaclari()
+        self._kapanan: list[int] = []         # son kapanan olay numaraları (geç kopyalar için)
+
+    def _kapat(self, olay_no: int) -> None:
+        self._kapanan.append(olay_no)
+        del self._kapanan[:-64]
 
     def _sira_kontrol(self, sira_no: int) -> None:
         if self._son_sira is not None:
@@ -384,6 +390,11 @@ class OlayBirlestirici:
         else:
             self.sayac.ham_parca += 1
             anahtar = p.olay_no
+        if anahtar not in self._acik and anahtar in self._kapanan:
+            # Onayı kaybolan paketi verici yeniden yollar; olay kapandıktan sonra gelen kopya
+            # yeni ve eksik bir olay açmasın.
+            self.sayac.gec_kopya += 1
+            return []
         olay = self._acik.get(anahtar)
         if olay is None:
             olay = Olay(anahtar, ilk_gorulme_s=simdi_s)
@@ -394,6 +405,7 @@ class OlayBirlestirici:
             olay.parcalar[p.parca_no] = p
         if olay.tamam_mi:
             del self._acik[anahtar]
+            self._kapat(anahtar)
             self.sayac.tamam_olay += 1
             return [olay]
         return []
@@ -404,5 +416,6 @@ class OlayBirlestirici:
                     if simdi_s - o.ilk_gorulme_s >= self.zaman_asimi_s]
         for o in bitenler:
             del self._acik[o.olay_no]
+            self._kapat(o.olay_no)
         self.sayac.eksik_olay += len(bitenler)
         return bitenler

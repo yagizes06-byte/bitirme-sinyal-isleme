@@ -42,11 +42,11 @@ DV_ESIK_G_GECICI = 2.0
 class Kalibrasyon:
     """ivme_g = (ham - ofset_lsb) / lsb_per_g ;  jiro_dps = ham * jiro_dps_per_lsb
 
-    Varsayılanlar README'deki TİPİK değerlerdir (ofset 0, 0,049 g/LSB). Kartın gerçek
-    6 yönlü kalibrasyon sabitleri gelince README'ye yazılıp burada kullanılacak.
+    Varsayılanlar kartın kodundaki değerlerdir (ofset 0, 20,5 LSB/g; veri sayfasındaki tipik
+    değer). Kartın 6 yönlü kalibrasyon sabitleri gelince README'ye yazılıp burada kullanılacak.
     """
     ofset_lsb: tuple[float, float, float] = (0.0, 0.0, 0.0)
-    lsb_per_g: tuple[float, float, float] = (1 / 0.049,) * 3
+    lsb_per_g: tuple[float, float, float] = (20.5,) * 3
     jiro_dps_per_lsb: float = 1 / 16.4
 
 
@@ -212,6 +212,20 @@ def delta_v(a_g: np.ndarray, fs: float = ORNEKLEME_HZ, esik_g: float = DV_ESIK_G
 # ---------------------------------------------------------------------------
 # Seviye
 # ---------------------------------------------------------------------------
+# Seviye sınırları (tepe doğrusal ivme, g) - kart ve bilgisayar AYNI kuralı kullanır.
+# Kaynak: Muay Thai iMG çalışması (README > Literatür [1]) üzerinden aktarılan 66 / 106 g çapaları
+# (hafif travmatik beyin hasarı olasılığının %25 / %80'i). Tanı sınırı değil, risk çerçevesi.
+# Danışman onayı bekliyor.
+SEVIYE_SARI_G = 66.0       # tepe >= 66 g -> Sarı
+SEVIYE_KIRMIZI_G = 106.0   # tepe > 106 g -> Kırmızı
+
+
+def seviye_tepe(tepe_g: float, doydu: bool = False) -> int:
+    """Kartın kuralı: tepe > 106 g -> 2, tepe >= 66 g -> 1, aksi 0; ADXL375 doyduysa en az 1."""
+    s = 2 if tepe_g > SEVIYE_KIRMIZI_G else 1 if tepe_g >= SEVIYE_SARI_G else 0
+    return max(s, 1) if doydu else s
+
+
 def seviye(deger: float, esikler: Optional[tuple[float, float]], doydu: bool = False) -> Optional[int]:
     """deger >= esikler[1] -> 2 (Kırmızı), >= esikler[0] -> 1 (Sarı), aksi 0 (Yeşil).
 

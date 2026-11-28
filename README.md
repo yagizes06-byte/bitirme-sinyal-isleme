@@ -106,6 +106,12 @@ DP: doğru pozitif, YN: yanlış negatif, YP: yanlış pozitif, DN: doğru negat
 - **Yanlış alarm: `___`.** Tablodaki çalışmaların hiçbiri yanlış alarm oranı bildirmiyor;
   [3] yalnızca eşiklerin cinsiyete ve mevkiye göre değiştiğini söylüyor. Kaynak bulunana ya
   da danışmanla karar verilene kadar boş bırakıldı.
+- **Seviye sınırları (Yeşil / Sarı / Kırmızı):** tepe doğrusal ivme **≥ 66 g Sarı, > 106 g
+  Kırmızı.** Muay Thai çalışması [1], başka bir çalışmaya dayanarak 66 / 82 / 106 g'yi hafif
+  travmatik beyin hasarı olasılığının %25 / %50 / %80'ine karşılık gelen çapalar olarak
+  kullanıyor ve bunların tanı sınırı değil, risk çerçevesi olduğunu vurguluyor (donanım
+  ekibinin README'sinden aktarıldı; özgün makale henüz okunmadı). Kart ve bilgisayar aynı
+  kuralı kullanıyor; danışman onayı bekleniyor.
 - **Gecikme:** Literatür tablosunda gecikme değeri yok; en yakın çalışma [1] verileri seanstan
   sonra alıyor. Uçtan uca 200 ms, literatür değil, **ekibin kendi tasarım hedefidir**
   (arkadaşımın README'si, "5. Kablosuz paket sözleşmesi": "hedef uçtan uca gecikme ≤ 200 ms").
@@ -168,11 +174,11 @@ DP: doğru pozitif, YN: yanlış negatif, YP: yanlış pozitif, DN: doğru negat
 
 | Parametre | Değer | Not |
 |---|---|---|
-| ADXL375 | ±200 g, SPI, **3200 Hz** | HAM'de ham LSB, **kalibrasyon uygulanmaz** |
-| ADXL375 kalibrasyonu | eksen başına ofset ve duyarlılık: ___ | **sabit kalibrasyon**: her sensör 6 yönlü kalibrasyonla bir kez ölçülür, değerler kartın koduna ve buraya yazılır; açılışta ofset ölçümü yapılmaz. Tipik 0,049 g/LSB (≈ 20,4 LSB/g; veri sayfası 18,4–22,6 LSB/g) |
+| ADXL375 | ±200 g, SPI, **3200 Hz** | HAM'de ham LSB, **kalibrasyon uygulanmaz**. Breadboard testinde ölçülen: 3187,8–3191,2 örnek/s, FIFO taşması yok |
+| ADXL375 kalibrasyonu | eksen başına ofset ve duyarlılık: ___ | **sabit kalibrasyon**: her sensör 6 yönlü kalibrasyonla bir kez ölçülür, değerler kartın koduna ve buraya yazılır; açılışta ofset ölçümü yapılmaz. Kalibrasyon yapılana kadar iki taraf da **20,5 LSB/g** kullanır (kartın kodundaki değer; veri sayfası aralığı 18,4–22,6 LSB/g) |
 | MPU6050 jiro | ±2000 °/s, 1/16,4 °/s/LSB, I2C | ADXL ile senkron değil; her örneğe **son okunan jiro değeri** konur, ardışık örneklerde tekrar eder |
 | Olay penceresi | tetikten önce **160** + sonra **320** = **480 örnek** (50 + 100 ms) | 26 HAM parça |
-| Tetik | bileşke ≥ **10 g** (doğrulanmalı), ofset düzeltilmiş, yerçekimi dahil | test modu eşiği: ___ g |
+| Tetik | bileşke ≥ **10 g** (denenen kod); yeni kodda 8 g, henüz denenmedi. Ofset düzeltilmiş, yerçekimi dahil | test modu eşiği: ___ g |
 | Aynı pencerede ikinci darbe | tetikten sonraki 100 ms içindeki ikinci aşım aynı olaya dahil | |
 | Eksen takımı | sensör ekseni (kartın üstünde basılı); kafaya göre yönü ___ | montajdan sonra |
 
@@ -204,8 +210,8 @@ DP: doğru pozitif, YN: yanlış negatif, YP: yanlış pozitif, DN: doğru negat
 | `darbe_suresi_us` | 2 | uint16 | µs | bileşkenin eşik üstünde kaldığı süre |
 | `delta_v` | 2 | uint16 | mm/s | darbe sırasındaki hız değişimi (tanım aşağıda) |
 | `hic15` | 2 | uint16 | 0,1 | HIC15 × 10 (ör. 425 → 42,5; üst sınır 6553,5) |
-| `seviye` | 1 | uint8 | — | 0 Yeşil, 1 Sarı, 2 Kırmızı. Eşikler: ___ |
-| `bayraklar` | 1 | uint8 | bit | bit0 ADXL375 doydu, bit1 MPU6050 doydu, bit2 düşük pil, bit3 tampon taştı, bit4–7 ayrılmış |
+| `seviye` | 1 | uint8 | — | 0 Yeşil, 1 Sarı, 2 Kırmızı; tepe ivmeye göre: Sarı ≥ 66 g, Kırmızı > 106 g (öneri, danışman onayı bekliyor; dayanak *Başarı ölçütleri* altında) |
+| `bayraklar` | 1 | uint8 | bit | bit0 ADXL375 doydu, bit1 MPU6050 doydu, bit2 düşük pil, bit3 tampon taştı, bit4–7 ayrılmış (kartın geçici TEST paketi bit4'ü kullanıyor; DURUM paketi gelince kaldırılacak) |
 | `pil_mv` | 2 | uint16 | mV | pil gerilimi |
 
 ADXL375 doyduysa (bit0) tepe değer ve HIC15 gerçek değerin altında kalır; bu olaylar **en az
@@ -261,7 +267,7 @@ Sarı** gösterilir. Azimut/yükseklik açısını bilgisayar tepe vektöründen
 | Δv | `Δv = | ∫ (a(t) − a_ref) dt |`, **ivme vektörünün** integrali (bileşkenin değil), sonuç vektörün büyüklüğü, mm/s. `a_ref` = tetikten önceki 160 örneğin ortalama vektörü (ofset + duruştaki yerçekimi). Aralık: tetik etrafında `|a − a_ref|` değerinin ___ g üstünde kaldığı kesintisiz bölge. İntegral yöntemi (dikdörtgen/yamuk): ___ |
 | İntegral yöntemi | **dikdörtgen** (kümülatif toplam): `C[k] = C[k−1] + a[k−1]·Δt`; bilgisayarın kartla karşılaştırma hesabı da bunu kullanır. Yamuk yöntem yalnız örnekleme analizinde (analitik değere göre doğruluk için) kullanılır. Kartın kuralı teyit edilecek |
 | Filtre | kartta yok (yalnız sensörün iç filtresi, ≈ ODR/2 = 1600 Hz). Kartla karşılaştırma **filtresiz**; filtreli hesaplar yalnız bilgisayarda/MATLAB'da analiz amaçlı |
-| Seviye | eşikler ___; ADXL375 doyduysa en az Sarı. Bilgisayar aynı kuralla yeniden hesaplayıp karşılaştırır |
+| Seviye | tepe ivme > 106 g → Kırmızı, ≥ 66 g → Sarı, aksi Yeşil; ADXL375 doyduysa en az Sarı. Bilgisayar aynı kuralla yeniden hesaplayıp karşılaştırır (`hesap.seviye_tepe`) |
 
 ---
 
@@ -285,7 +291,7 @@ taraf benim kodumun beklediği biçim (`src/darbe/protokol.py`). Bayt yerleşimi
 | Paket başı | 1. bayt sürüm, 2. bayt tip | `veri[0]` sürüm, `veri[1]` tip | evet |
 | Örnekleme hızı | ADXL375 3200 Hz; pakette yok | sabit `ORNEKLEME_HZ = 3200` | evet |
 | Olay penceresi | 160 + 320 = 480 örnek | `ON_TETIK_ORNEK = 160`, `TOPLAM_ORNEK = 480` | evet |
-| Kalibrasyon | sabit 6 yönlü kalibrasyon, değerler ___ | `Kalibrasyon` (şimdilik tipik 0,049 g/LSB, ofset 0) | **bekliyor** — sabitler ölçülünce ikimiz de aynı sayıyı yazacağız |
+| Kalibrasyon | sabit 6 yönlü kalibrasyon, değerler ___ (kart şu an açılışta 2 s ofset ölçüyor) | `Kalibrasyon` (şimdilik 20,5 LSB/g, ofset 0) | **bekliyor** — sabitler ölçülünce ikimiz de aynı sayıyı yazacağız |
 | Yeni alan kuralı | paketin sonuna eklenir, sürüm artar | yeni sürümde fazla baytlar `ek_baytlar` olarak saklanır | evet |
 
 **0x01 ÖZET (29 bayt)** — kodda `struct "<BBBHIHhhhHHHHBBH"`
@@ -303,7 +309,7 @@ taraf benim kodumun beklediği biçim (`src/darbe/protokol.py`). Bayt yerleşimi
 | `darbe_suresi_us` | µs | 2 (19) | uint16 | `darbe_suresi_us` | evet |
 | `delta_v` | mm/s | 2 (21) | uint16 | `delta_v_mm_s` | evet (aralık eşiği ve integral yöntemi ___) |
 | `hic15` | 0,1 | 2 (23) | uint16, **0,1 ölçek** | `hic15_x10` | **evet, karar alındı** — arkadaşımın README'sinde "birimsiz" yazıyor, 0,1 ölçek olarak güncellenecek |
-| `seviye` | — | 1 (25) | uint8, eşikler ___ | `seviye` | evet (eşikler ___) |
+| `seviye` | — | 1 (25) | uint8, tepe 66 / 106 g | `seviye`, `seviye_tepe` | evet |
 | `bayraklar` | bit | 1 (26) | bit0–3 | bit0–3 hepsi arayüzde uyarı olarak gösterilir | evet |
 | `pil_mv` | mV | 2 (27) | uint16 | `pil_mv` | evet |
 
@@ -340,7 +346,7 @@ taraf benim kodumun beklediği biçim (`src/darbe/protokol.py`). Bayt yerleşimi
 | `hic15` ölçeği ve HAM zamanı | arkadaşım | kendi README'sinin 5. bölümünü kararlara göre güncellemek (0,1 ölçek; `tetik_zamani_us`) |
 | Kalibrasyon sabitleri | arkadaşım ölçer, ikimiz yazarız | ADXL375 gelince 6 yönlü kalibrasyon; değerler iki README'ye ve iki koda aynı girilir |
 | Δv aralık eşiği, integral yöntemi | ortak | ilk kayıtlara bakarak; öneri: dikdörtgen yöntem |
-| Seviye eşikleri | ortak, danışmanla | kaynaklı değer; kart ve benim yazılımım aynı tabloyu kullanır |
+| Seviye eşikleri | ortak, danışmanla | öneri: tepe 66 / 106 g (Muay Thai çalışması); kart ve benim yazılımım aynı kuralı kullanıyor, danışman onayı bekleniyor |
 | Paket kaybı ve 26 parça | ortak | ESP-NOW testinde kayıp oranı ölçülünce gerekirse yeniden gönderme |
 
 Benim tarafımda değişiklik gerekmiyor; kodum ortak sözleşmenin son haline göre yazıldı.
@@ -462,7 +468,7 @@ Tüm olaylarda: yerçekimi +z yönünde 1 g, sensör gürültüsü 0,2 g (standa
 ölçüm sınırında (±200 g) kırpma ve doyma bayrağı, jiroskop 1 kHz'de yenilenip tutulur
 (gerçek karttaki gibi), istenirse paketlerin rastgele bir oranı kaybolur. Rastgele seansta
 olayların %20'si darbe değildir (`hareket_orani`). Seviye için kullanılan HIC15 eşikleri
-(100 / 400) **geçicidir**, yalnızca rengin çalıştığını göstermek içindir.
+kartla aynıdır (tepe ivme 66 / 106 g).
 
 ### Gerçek sensör verisinden farkı
 
@@ -506,6 +512,11 @@ Amaç: Sensör kartı gelince darbe ayrımının duyarlılık ve yanlış alarm 
 sonuçlarını bağımsız hesapla karşılaştıracak ilk **gerçek etiketli** kaydı almak. Kayıt
 arkadaşımla (donanım) birlikte yapılır; süre yaklaşık 30–40 dakika.
 
+> **Şu an uygulanamaz.** Kayıt için kartın şunları yapıyor olması gerekir: çerçeveli USB çıkışı,
+> DURUM ve HAM paketleri (160 örneklik tetik öncesi tampon dahil), sabit kalibrasyon ve kaskın
+> içine sabitlenmiş, pille çalışan bir kart (pertinaks ya da PCB). Durum:
+> [docs/donanim_kararlari.md](docs/donanim_kararlari.md) > "Kartın durumu".
+
 ### Güvenlik
 
 - **Hiçbir darbe insan başına uygulanmaz.** Kask, sabitlenmiş bir kafa mankenine (boks mankeni
@@ -515,7 +526,8 @@ arkadaşımla (donanım) birlikte yapılır; süre yaklaşık 30–40 dakika.
 - "Kaskı bırakma" olayında kask boştur ve en çok 30 cm yükseklikten bırakılır.
 - Lityum pil her bloktan önce gözle kontrol edilir (şişme, ezilme, ısınma); hasarlı pille kayıt
   yapılmaz, kart kaskın içinde sabit ve yalıtılmış olmalıdır.
-- Gönüllü (6. blok) kaskı yalnızca baş hareketi için takar; ona hiçbir temas olmaz.
+- Kayıtta hiçbir insan kaskı takmaz. Baş hareketi (6. blok) de kask mankendeyken, manken
+  elle hareket ettirilerek üretilir; böylece insan katılımı ve etik onam gerekmez.
 
 ### Başlamadan önce
 
@@ -539,7 +551,7 @@ her olayın hangi bloktan geldiği bellidir. Tekrarlar arasında en az 3 saniye 
 | 3 | darbe | alttan / üstten | 5 aparkat, 5 üstten | 10 |
 | 4 | darbe değil | sensöre tıklama | parmakla kaskın sensör bölgesine | 10 |
 | 5 | darbe değil | kaskı bırakma | kask boşken 20–30 cm'den masaya | 10 |
-| 6 | darbe değil | sert baş hareketi | gönüllü kaskı takar; eskiv, kafa sallama; temas yok | 10 |
+| 6 | darbe değil | sert baş hareketi | kask mankenin başındayken manken elle hızla döndürülür / sallanır (eskiv, kafa sallama benzeri); vuruş yok | 10 |
 
 Darbe bloklarında her 10 tekrarın yaklaşık 4'ü hafif, 3'ü orta, 3'ü sert vurulur; şiddet
 öznel olarak blok formuna yazılır. Toplam 30 darbe + 30 darbe değil.

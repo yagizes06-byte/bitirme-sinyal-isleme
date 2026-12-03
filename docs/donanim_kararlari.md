@@ -22,7 +22,7 @@ henüz açık olan soruları tutar.
 | Darbe/hareket | kart sınıflandırma yapmaz; eşiği aşan her şey olay | madde 21 |
 | Kart hesapları | bileşke, g, yerçekimi çıkarılmaz; HIC15 her örnek adımında, ≤ 15 ms; ek filtre yok | madde 16–18 |
 | Yön | kart tepe vektörünü gönderir, açıları bilgisayar hesaplar | madde 19 |
-| Filtre | kartta yok; filtre karşılaştırması bilgisayarda/MATLAB'da | madde 18 |
+| Filtre | kartta yok; filtre karşılaştırması bilgisayarda | madde 18 |
 | Doyma | ADXL375 doyduysa olay en az Sarı gösterilir | donanım README'si |
 
 ## İkinci tur kararlar (yazılım ekibinin açık sorularına cevaplar)

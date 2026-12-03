@@ -17,7 +17,7 @@ tabloda olmayan bilgi (yazar adları, DOI) `___` olarak bırakılmıştır.
 | Öne çıkan sonuç | 590 darbe; en yüksek PLA 162,2 g; darbelerin %98,7'si < 95 g | 89 darbe; en yüksek 141 g | recall kadınlarda %45, erkeklerde %69; en iyi eşik cinsiyete ve mevkiye göre değişiyor | 136 oyuncu, 568 oyuncu-maç; tackle başına > 25 g olasılığı %1,28 | hedef kafada 520 m/s² (53 g); tepe kuvvet 14 ms içinde | — (simülatör aşaması) |
 | Darbe / hareket ayrımı | yok; **video doğrulaması yapılmamış** | bildirilmemiş | ana konu: eşik sorunu, video doğrulama gerekiyor | video kodlamasıyla eşleştirme | — | **kural tabanlı ayrım + etiketli küme, duyarlılık / yanlış alarm** |
 | Gerçek zamanlı uyarı | yok; veriler üreticinin bulut portalından sonradan dışa aktarılıyor | yok (tanımlayıcı istatistik) | — | yok | — | **ring kenarında anlık Yeşil/Sarı/Kırmızı** |
-| Hesabın doğrulanması | sonuçlar "cihaza ve işleme hattına özgü" (sınırlama) | — | MEMS–video korelasyonu (ligde r = 0,96; birlikte r = 0,32–0,80) | GLMM + bootstrap | — | **kartın sonucu ham veriden bağımsız yeniden hesaplanıyor (Python + MATLAB)** |
+| Hesabın doğrulanması | sonuçlar "cihaza ve işleme hattına özgü" (sınırlama) | — | MEMS–video korelasyonu (ligde r = 0,96; birlikte r = 0,32–0,80) | GLMM + bootstrap | — | **kartın sonucu ham veriden bağımsız yeniden hesaplanıyor** |
 | HIC | yok | yok | yok | yok | yok | **var (HIC15)** |
 
 ## En yakın çalışma
@@ -45,7 +45,7 @@ kafaya takılan bir bantta, yani bizim kask içi yerleşimimize benziyor.
    oranıyla ölçüyor; gerçek etiketler video ile eşleştirilecek.
 3. **Sonuçlar cihaza ve işleme hattına özgü.** [1] bunu bir sınırlama olarak yazıyor. Bu projede
    kartın hesapladığı her sonuç ham veriden bağımsız olarak yeniden hesaplanıyor ve fark
-   gösteriliyor; MATLAB ile üçüncü bir bağımsız hesap planlandı.
+   gösteriliyor; kartın C kodu da bilgisayarda bu hesapla karşılaştırıldı.
 4. **Gerçek zamanlı karar desteği yok.** Saha çalışmalarındaki veriler seanstan sonra
    inceleniyor. Bu proje sağlık ekibine olay anında uyarı veriyor (gecikme bir başarı ölçütü).
 

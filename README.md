@@ -65,9 +65,8 @@ Ayrıntılı karşılaştırma tablosu, cevap verilen ve verilemeyen boşluklar:
 | Örnekleme hızı ve sensör kırpılmasının HIC15'e etkisinin analizi | yapıldı |
 | Uyarı arayüzü: Yeşil/Sarı/Kırmızı gösterge, son darbe grafiği, seans özeti, etiketleme, CSV kaydı | yapıldı |
 | Simülatörde darbe olmayan olaylar ve 20 örneklik etiketli test kümesi | yapıldı |
-| Ham verinin filtrelenmesi (sıfır fazlı alçak geçiren; kesme frekansı seçimi MATLAB'da) | ilk sürüm |
+| Ham verinin filtrelenmesi (sıfır fazlı alçak geçiren; 500 / 1000 Hz karşılaştırması Python'da) | ilk sürüm |
 | **Darbe / darbe değil ayrımı** (kart ayrım yapmıyor; eşiği aşan her olayı gönderiyor) | ilk sürüm, yalnız simülatörde sınandı |
-| MATLAB: çevrimdışı analiz, filtre/eşik karşılaştırması, HIC15 çapraz doğrulaması | planlandı |
 
 ### Kapsam dışı — arkadaşımın alt sistemi (donanım ve gömülü yazılım)
 
@@ -122,7 +121,6 @@ DP: doğru pozitif, YN: yanlış negatif, YP: yanlış pozitif, DN: doğru negat
 | Ölçüt | Nasıl ölçülür | Hedef |
 |---|---|---|
 | Bağımsız hesabın doğruluğu | Sonucu elle hesaplanabilen sentetik darbelerde (dikdörtgen, yarım sinüs, üçgen) HIC15'in analitik değerden farkı (`tests/test_hesap.py`) | en çok % ___ |
-| Python–MATLAB uyumu | Aynı CSV kayıtlarında iki bağımsız uygulamanın HIC15 ve tepe ivme farkı | en çok % ___ |
 | Kart–bilgisayar uyumu | Kartın HIC15/tepe sonucu ile bağımsız hesap arasındaki fark; nedeni açıklanır | en çok % ___ |
 | İletişim güvenilirliği | Seans boyunca eksik olay oranı (sayaçlar arayüzde ve `_seans.csv`'de) | en çok % ___ |
 
@@ -138,8 +136,8 @@ DP: doğru pozitif, YN: yanlış negatif, YP: yanlış pozitif, DN: doğru negat
 - ADXL375 duyarlılık toleransı ≈ ±%10 (veri sayfası); kalibrasyon bu hatayı azaltır ama sıfırlamaz.
   Ofset sıcaklıkla ≈ ±10 mg/°C kayar; sabit kalibrasyon bu kaymayı izlemez.
 - Jiro değeri ADXL375 hızında değil, MPU6050'nin I2C okuma hızında yenilenir.
-- Referans ölçüm cihazı yoktur; doğrulama sentetik darbeler, bağımsız iki uygulama (Python ve
-  MATLAB) ve etiketli kayıtlarla yapılır.
+- Referans ölçüm cihazı yoktur; doğrulama sonucu elle hesaplanabilen sentetik darbeler, kartın
+  hesabının ham veriden bağımsız olarak yeniden yapılması ve etiketli kayıtlarla yapılır.
 
 ---
 
@@ -266,7 +264,7 @@ Sarı** gösterilir. Azimut/yükseklik açısını bilgisayar tepe vektöründen
 | Darbe süresi | bileşkenin tetik eşiğinin üstünde kaldığı süre |
 | Δv | `Δv = | ∫ (a(t) − a_ref) dt |`, **ivme vektörünün** integrali (bileşkenin değil), sonuç vektörün büyüklüğü, mm/s. `a_ref` = tetikten önceki 160 örneğin ortalama vektörü (ofset + duruştaki yerçekimi). Aralık: tetik etrafında `|a − a_ref|` değerinin ___ g üstünde kaldığı kesintisiz bölge. İntegral yöntemi (dikdörtgen/yamuk): ___ |
 | İntegral yöntemi | **dikdörtgen** (kümülatif toplam): `C[k] = C[k−1] + a[k−1]·Δt`; bilgisayarın kartla karşılaştırma hesabı da bunu kullanır. Yamuk yöntem yalnız örnekleme analizinde (analitik değere göre doğruluk için) kullanılır. Kartın kuralı teyit edilecek |
-| Filtre | kartta yok (yalnız sensörün iç filtresi, ≈ ODR/2 = 1600 Hz). Kartla karşılaştırma **filtresiz**; filtreli hesaplar yalnız bilgisayarda/MATLAB'da analiz amaçlı |
+| Filtre | kartta yok (yalnız sensörün iç filtresi, ≈ ODR/2 = 1600 Hz). Kartla karşılaştırma **filtresiz**; filtreli hesaplar yalnız bilgisayarda analiz amaçlı |
 | Seviye | tepe ivme > 106 g → Kırmızı, ≥ 66 g → Sarı, aksi Yeşil; ADXL375 doyduysa en az Sarı. Bilgisayar aynı kuralla yeniden hesaplayıp karşılaştırır (`hesap.seviye_tepe`) |
 
 ---
@@ -353,10 +351,10 @@ Benim tarafımda değişiklik gerekmiyor; kodum ortak sözleşmenin son haline g
 
 ---
 
-## CSV kayıt formatı (Python ve MATLAB ortak sözleşmesi)
+## CSV kayıt formatı
 
 - Ayraç `;`, ondalık ayırıcı **virgül**, binlik ayırıcı yok. Türkçe Excel'de doğrudan açılır.
-- Kodlama UTF-8 (BOM'lu); **sütun adları yalnız ASCII** (MATLAB değişken adı olabilsin diye).
+- Kodlama UTF-8 (BOM'lu); **sütun adları yalnız ASCII** (başka araçlarda da sütun adı sorunu çıkmasın diye).
 - Sporcu **isimsiz**, kodla tutulur (`S01`, `S02`…). Kod–isim eşleşmesi depoya **konmaz**.
 - Bir seans = üç dosya, `data/kayitlar/` içinde:
   `S01_20261114_230000_seans.csv`, `..._olaylar.csv`, `..._ham.csv`
@@ -576,8 +574,7 @@ Darbe bloklarında her 10 tekrarın yaklaşık 4'ü hafif, 3'ü orta, 3'ü sert 
 
 Kayıt kontrol edildikten sonra `data/kayitlar/`'dan `data/ornek/`'e kopyalanıp depoya eklenir
 (düzenek kaydı olduğu için kişisel veri içermez). Değerlendirme:
-`python araclar\ayrim_degerlendir.py --kayit data\ornek\S90_..._olaylar.csv` ve MATLAB'da
-`capraz_dogrulama` (`KAYIT` değişkeni yeni kayda göre değiştirilir).
+`python araclar\ayrim_degerlendir.py --kayit data\ornek\S90_..._olaylar.csv`.
 
 ### Arkadaşımdan (donanım) beklenenler
 
@@ -585,12 +582,19 @@ Kayıt kontrol edildikten sonra `data/kayitlar/`'dan `data/ornek/`'e kopyalanıp
 - ADXL375 **kalibrasyon sabitleri** ve kayıt sırasındaki **tetik eşiği**
 - Sensörün kasktaki **montajı ve eksen yönleri**
 
-## MATLAB çapraz doğrulama (ertelendi)
+## Bağımsız doğrulama (MATLAB kapsamdan çıkarıldı)
 
-HIC15 ve filtre hesabının MATLAB'da bağımsız olarak yeniden yapılması planlandı ancak
-**ertelendi**. Bu sürede bağımsız doğrulama Python içinde iki ayrı uygulamayla sürüyor
-(kartın hesabını taklit eden simülatör kodu ile `src/darbe/hesap.py`) ve sonucu elle
-hesaplanabilen sentetik darbelerle test ediliyor (`tests/test_hesap.py`).
+İlk planda HIC15 ve filtre hesabının MATLAB'da ayrıca yeniden yazılması vardı; bu kısım
+**danışman onayıyla projeden çıkarıldı** (Aralık 2026). Hesabın doğruluğu şu yollarla
+gösteriliyor:
+
+- **Analitik testler:** Sonucu elle hesaplanabilen dikdörtgen, yarım sinüs ve üçgen darbelerde
+  HIC15'in kapalı çözümle karşılaştırılması (`tests/test_hesap.py`).
+- **Kartın sonucunun bağımsız yeniden hesabı:** Uygulama, kartın gönderdiği her sonucu ham
+  veriden kendi hesaplıyor ve farkı gösteriyor (`src/darbe/hesap.py`).
+- **Kartın C kodu ile karşılaştırma:** Donanım ekibinin kart kodu (hesap.h) bilgisayarda
+  derlenip yazılım tarafının kart hesabı referansıyla 600 olayda karşılaştırıldı; ÖZET'in 8
+  sayısal alanında uyuşmazlık 0 (bkz. docs/donanim_kararlari.md).
 
 İki filtre kesim frekansının (500 Hz ve 1000 Hz) Python'daki karşılaştırması için:
 `python araclar\filtre_karsilastirma.py` → `data/ornek/<kayıt>_python_filtre.csv`.
@@ -647,7 +651,7 @@ Gerçek cihaza geçiş tek ayardır: `python araclar\simulator_dene.py --port CO
 - [x] Darbe / darbe değil ayrımı (ilk sürüm) ve etiketli kümede duyarlılık / yanlış alarm ölçümü
 - [ ] Ayrımın gerçek etiketli kayıtlarda ölçülmesi ve eşiklerin ayarlanması
 - [ ] Uyarı gecikmesinin ölçülmesi
-- [ ] MATLAB: CSV okuma, bağımsız HIC15 ve filtre, Python ile çapraz doğrulama (ertelendi)
+- [x] ~~MATLAB çapraz doğrulama~~ — danışman onayıyla kapsamdan çıkarıldı
 - [x] Kayıt protokolü
 - [x] Başarı ölçütleri için kaynaklı hedef önerisi (danışmanla kesinleşecek)
 - [ ] Donanımdan beklenenler: kalibrasyon sabitleri, eksen yönleri, çerçeveli USB çıkışı

@@ -108,6 +108,18 @@ testle ayrılacak.
 **Yazılım tarafında eklenen güvenlik:** Birleştirici, son kapanan 64 olayın numarasını tutuyor;
 bunlara geç gelen kopya parçalar yeni olay açmıyor, `gec_kopya` sayacında sayılıyor.
 
+### Kartta ilk çalıştırma (4 Aralık 2026, donanım ekibinin Hafta 6 belgesi)
+
+- `09_darbe_verici` ve `10_cerceveli_alici` derlendi ve kartlarda çalıştı; kalemle 10 vuruşta 10/10
+  olay 26/26 HAM parçayla geldi, CRC hatası 0, olay paketlerinde yeniden gönderim 0.
+- Kartta hesap süresi 133,7–192,3 ms; tetiğin kapalı kaldığı süre (hesap + 27 paket)
+  **242,5–302,6 ms** (bilgisayar taklidindeki ≈ 55–65 ms'den çok uzun). Kombinasyon vuruşları için
+  önemli; azaltılması donanım ekibinin gündeminde.
+- 6 yönlü kalibrasyon yapıldı; sabitler README'de, iki tarafta aynı.
+- Protokol sürüm 2: ÖZET 38 bayt (sona 9 bayt MPU karşılaştırma alanı). Not: donanım README'sinin
+  DURUM ve HAM tablolarında `protokol_surumu` "1" yazıyor, kod ise bütün paketlerde 2 gönderiyor;
+  bu yazılım ikisini de okuyor.
+
 ### Ölçülenler
 
 | Ölçüm | Değer | Etkisi |

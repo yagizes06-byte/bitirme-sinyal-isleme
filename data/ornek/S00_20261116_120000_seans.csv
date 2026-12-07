@@ -6,12 +6,12 @@ baslangic;2026-11-16 12:00:00,000
 bitis;2026-11-16 12:00:21,000
 ornekleme_hz;3200
 on_tetik_ornek;160
-kal_ofset_x_lsb;0,000000
-kal_duyarlilik_x_lsb_per_g;20,500000
-kal_ofset_y_lsb;0,000000
-kal_duyarlilik_y_lsb_per_g;20,500000
-kal_ofset_z_lsb;0,000000
-kal_duyarlilik_z_lsb_per_g;20,500000
+kal_ofset_x_lsb;6,960000
+kal_duyarlilik_x_lsb_per_g;19,946000
+kal_ofset_y_lsb;9,400000
+kal_duyarlilik_y_lsb_per_g;19,451000
+kal_ofset_z_lsb;-7,550000
+kal_duyarlilik_z_lsb_per_g;19,908000
 kal_jiro_dps_per_lsb;0,060976
 olay_sayisi;20
 yesil;14
@@ -20,10 +20,10 @@ kirmizi;3
 eksik;0
 ayrim_darbe;10
 ayrim_darbe_degil;10
-maks_tepe_g;200,010000
+maks_tepe_g;200,000000
 maks_hic15;1749,200000
-ort_mutlak_fark_hic_yuzde;0,036373
-maks_mutlak_fark_hic_yuzde;0,151963
+ort_mutlak_fark_hic_yuzde;0,043247
+maks_mutlak_fark_hic_yuzde;0,265105
 raunt_sayisi;1
 cerceve_gecerli;561
 crc_hatasi;0

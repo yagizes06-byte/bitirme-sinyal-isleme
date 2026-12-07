@@ -30,7 +30,8 @@ OLAY_SUTUNLARI = [
     "olay_no", "pc_zamani", "raunt", "durum", "cihaz_id", "kart_zaman_us",
     "kart_tepe_g", "kart_vx_g", "kart_vy_g", "kart_vz_g", "kart_azimut_der",
     "kart_yukseklik_der", "kart_tepe_jiro_dps", "kart_darbe_suresi_ms", "kart_delta_v_m_s",
-    "kart_hic15", "kart_seviye", "kart_bayraklar", "pil_mv",
+    "kart_hic15", "kart_seviye", "kart_bayraklar", "pil_mv", "protokol_surumu",
+    "kart_adxl_tepe_ornek", "kart_mpu_tepe_g", "kart_mpu_tepe_dt_ms", "kart_mpu_bayrak",
     "py_tepe_g", "py_vx_g", "py_vy_g", "py_vz_g", "py_azimut_der", "py_yukseklik_der",
     "py_tepe_jiro_dps", "py_darbe_suresi_ms", "py_delta_v_m_s", "py_hic15", "py_hic_bas_ms",
     "py_hic_bit_ms", "py_seviye", "py_darbe_mi", "py_ayrim_kurali", "fark_tepe_yuzde", "fark_hic_yuzde", "fark_delta_v_yuzde",
@@ -75,7 +76,10 @@ def olay_satiri(s: OlaySonucu, pc_zamani: datetime, raunt: int) -> dict:
                  kart_yukseklik_der=yk, kart_tepe_jiro_dps=o.tepe_acisal_hiz_dps,
                  kart_darbe_suresi_ms=o.darbe_suresi_us / 1000.0,
                  kart_delta_v_m_s=o.delta_v_mm_s / 1000.0, kart_hic15=o.hic15,
-                 kart_seviye=o.seviye, kart_bayraklar=o.bayraklar, pil_mv=o.pil_mv)
+                 kart_seviye=o.seviye, kart_bayraklar=o.bayraklar, pil_mv=o.pil_mv,
+                 protokol_surumu=o.surum, kart_adxl_tepe_ornek=o.adxl_tepe_ornek,
+                 kart_mpu_tepe_g=o.mpu_tepe_ivme_g, kart_mpu_tepe_dt_ms=o.mpu_tepe_dt_ms,
+                 kart_mpu_bayrak=o.mpu_bayrak)
     if p is not None:
         d.update(py_tepe_g=p.tepe_g, py_vx_g=p.vektor_g[0], py_vy_g=p.vektor_g[1],
                  py_vz_g=p.vektor_g[2], py_azimut_der=p.azimut_der,

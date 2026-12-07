@@ -26,7 +26,7 @@ from typing import Optional
 # ---------------------------------------------------------------------------
 # Sabitler
 # ---------------------------------------------------------------------------
-PROTOKOL_SURUMU = 1
+PROTOKOL_SURUMU = 1          # bu kodun yazarken kullandığı sürüm; okurken 2'yi de tanır
 
 SYNC = b"\xAA\x55"
 ESPNOW_MAKS_BAYT = 250
@@ -40,6 +40,9 @@ _OZET = struct.Struct("<BBBHI HhhhH HHH BBH".replace(" ", ""))   # 29 bayt
 _DURUM = struct.Struct("<BBBHIHB")                                # 12 bayt
 _HAM_BASLIK = struct.Struct("<BBHBBHBI")                          # 13 bayt
 _ORNEK = struct.Struct("<6h")                                     # 12 bayt
+# Sürüm 2'de ÖZET'in sonuna eklenen 9 bayt: adxl_tepe_ornek, mpu_tepe_ivme (0,01 g),
+# mpu_tepe_dt_us (MPU tepesinin okunduğu an - zaman_damgasi_us), mpu_bayrak
+_OZET_V2_EK = struct.Struct("<HHiB")                              # 9 bayt
 
 HAM_BASLIK_BAYT = _HAM_BASLIK.size
 ORNEK_BAYT = _ORNEK.size
@@ -100,6 +103,30 @@ class Ozet:
     pil_mv: int
     surum: int = PROTOKOL_SURUMU
     ek_baytlar: bytes = b""         # daha yeni sürümün sona eklediği, bu kodun tanımadığı alanlar
+
+    # ---- sürüm 2 ekleri (yoksa None) ----
+    @property
+    def v2(self) -> Optional[tuple[int, int, int, int]]:
+        """(adxl_tepe_ornek, mpu_tepe_ivme_cg, mpu_tepe_dt_us, mpu_bayrak) ya da None."""
+        if self.surum >= 2 and len(self.ek_baytlar) >= _OZET_V2_EK.size:
+            return _OZET_V2_EK.unpack_from(self.ek_baytlar, 0)
+        return None
+
+    @property
+    def adxl_tepe_ornek(self) -> Optional[int]:
+        return self.v2[0] if self.v2 else None
+
+    @property
+    def mpu_tepe_ivme_g(self) -> Optional[float]:
+        return self.v2[1] * CG if self.v2 else None
+
+    @property
+    def mpu_tepe_dt_ms(self) -> Optional[float]:
+        return self.v2[2] / 1000.0 if self.v2 else None
+
+    @property
+    def mpu_bayrak(self) -> Optional[int]:
+        return self.v2[3] if self.v2 else None
 
     @property
     def hic15(self) -> float:

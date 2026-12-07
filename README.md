@@ -173,7 +173,7 @@ DP: doğru pozitif, YN: yanlış negatif, YP: yanlış pozitif, DN: doğru negat
 | Parametre | Değer | Not |
 |---|---|---|
 | ADXL375 | ±200 g, SPI, **3200 Hz** | HAM'de ham LSB, **kalibrasyon uygulanmaz**. Breadboard testinde ölçülen: 3187,8–3191,2 örnek/s, FIFO taşması yok |
-| ADXL375 kalibrasyonu | eksen başına ofset ve duyarlılık: ___ | **sabit kalibrasyon**: her sensör 6 yönlü kalibrasyonla bir kez ölçülür, değerler kartın koduna ve buraya yazılır; açılışta ofset ölçümü yapılmaz. Kalibrasyon yapılana kadar iki taraf da **20,5 LSB/g** kullanır (kartın kodundaki değer; veri sayfası aralığı 18,4–22,6 LSB/g) |
+| ADXL375 kalibrasyonu | eksen başına ofset ve duyarlılık: ___ | **sabit kalibrasyon**: her sensör 6 yönlü kalibrasyonla bir kez ölçülür, değerler kartın koduna ve buraya yazılır; açılışta ofset ölçümü yapılmaz. **Ölçülen sabitler (6 yönlü statik kalibrasyon, donanım ekibi):** ofset X/Y/Z = 6,96 / 9,40 / −7,55 LSB; duyarlılık X/Y/Z = 19,946 / 19,451 / 19,908 LSB/g (veri sayfası aralığı 18,4–22,6 LSB/g). Kart (`09_darbe_verici`) ve bu yazılım (`hesap.Kalibrasyon`) aynı sayıları kullanır |
 | MPU6050 jiro | ±2000 °/s, 1/16,4 °/s/LSB, I2C | ADXL ile senkron değil; her örneğe **son okunan jiro değeri** konur, ardışık örneklerde tekrar eder |
 | Olay penceresi | tetikten önce **160** + sonra **320** = **480 örnek** (50 + 100 ms) | 26 HAM parça |
 | Tetik | bileşke ≥ **10 g** (denenen kod); yeni kodda 8 g, henüz denenmedi. Ofset düzeltilmiş, yerçekimi dahil | test modu eşiği: ___ g |
@@ -211,6 +211,14 @@ DP: doğru pozitif, YN: yanlış negatif, YP: yanlış pozitif, DN: doğru negat
 | `seviye` | 1 | uint8 | — | 0 Yeşil, 1 Sarı, 2 Kırmızı; tepe ivmeye göre: Sarı ≥ 66 g, Kırmızı > 106 g (öneri, danışman onayı bekliyor; dayanak *Başarı ölçütleri* altında) |
 | `bayraklar` | 1 | uint8 | bit | bit0 ADXL375 doydu, bit1 MPU6050 doydu, bit2 düşük pil, bit3 tampon taştı, bit4–7 ayrılmış (kartın geçici TEST paketi bit4'ü kullanıyor; DURUM paketi gelince kaldırılacak) |
 | `pil_mv` | 2 | uint16 | mV | pil gerilimi |
+
+**Sürüm 2 (38 bayt):** Donanım ekibi, düşürme denemesinde iki sensörü karşılaştırmak için ÖZET'in
+**sonuna** 9 bayt ekledi ve sürümü 2 yaptı: `adxl_tepe_ornek` (uint16, tepe bileşkenin pencere
+içindeki sırası), `mpu_tepe_ivme` (uint16, 0,01 g, MPU6050 ivme bileşkesi tepesi, ±16 g),
+`mpu_tepe_dt_us` (int32, MPU tepesinin okunduğu an − `zaman_damgasi_us`), `mpu_bayrak` (uint8,
+bit0 MPU ivmesi doydu, bit1 pencerede MPU örneği yok). Bu yazılım ilk 29 baytı aynen okur, ekleri
+ayrıca çözüp CSV'ye yazar (`kart_mpu_*` sütunları). Sürüm 2'de DURUM ve HAM'in alanları
+değişmedi, yalnızca ilk baytları 2'dir.
 
 ADXL375 doyduysa (bit0) tepe değer ve HIC15 gerçek değerin altında kalır; bu olaylar **en az
 Sarı** gösterilir. Azimut/yükseklik açısını bilgisayar tepe vektöründen hesaplar:
@@ -289,7 +297,7 @@ taraf benim kodumun beklediği biçim (`src/darbe/protokol.py`). Bayt yerleşimi
 | Paket başı | 1. bayt sürüm, 2. bayt tip | `veri[0]` sürüm, `veri[1]` tip | evet |
 | Örnekleme hızı | ADXL375 3200 Hz; pakette yok | sabit `ORNEKLEME_HZ = 3200` | evet |
 | Olay penceresi | 160 + 320 = 480 örnek | `ON_TETIK_ORNEK = 160`, `TOPLAM_ORNEK = 480` | evet |
-| Kalibrasyon | sabit 6 yönlü kalibrasyon, değerler ___ (kart şu an açılışta 2 s ofset ölçüyor) | `Kalibrasyon` (şimdilik 20,5 LSB/g, ofset 0) | **bekliyor** — sabitler ölçülünce ikimiz de aynı sayıyı yazacağız |
+| Kalibrasyon | sabit 6 yönlü kalibrasyon, ölçüldü | `Kalibrasyon` varsayılanı = kartın sabitleri | evet |
 | Yeni alan kuralı | paketin sonuna eklenir, sürüm artar | yeni sürümde fazla baytlar `ek_baytlar` olarak saklanır | evet |
 
 **0x01 ÖZET (29 bayt)** — kodda `struct "<BBBHIHhhhHHHHBBH"`
@@ -372,7 +380,8 @@ iletişim sayaçları (CRC hatası, kayıp `sira_no`, eksik olay).
 | `pc_zamani` | — | bilgisayar saati, `yyyy-aa-gg ss:dd:ss,fff` |
 | `raunt` | — | arayüzden girilen raunt numarası |
 | `durum` | — | `tamam` / `eksik` |
-| `cihaz_id`, `kart_zaman_us` | | ÖZET'ten |
+| `cihaz_id`, `kart_zaman_us`, `protokol_surumu` | | ÖZET'ten |
+| `kart_adxl_tepe_ornek`, `kart_mpu_tepe_g`, `kart_mpu_tepe_dt_ms`, `kart_mpu_bayrak` | —, g, ms, bit | yalnız sürüm 2 paketlerinde dolu |
 | `kart_tepe_g`, `kart_vx_g`, `kart_vy_g`, `kart_vz_g` | g | kartın tepe ivmesi ve tepe vektörü |
 | `kart_azimut_der`, `kart_yukseklik_der` | ° | kartın vektöründen bilgisayarda hesaplanan yön |
 | `kart_tepe_jiro_dps`, `kart_darbe_suresi_ms`, `kart_delta_v_m_s`, `kart_hic15` | | `kart_hic15` 0,1 çözünürlüklü |
@@ -437,6 +446,36 @@ yanlış nedenle alıyor: "uzun ve yumuşak" yerine "salınım" kuralına düş�
 yavaş harekette tetik anının hareketin ortasına denk gelmesi ve tetik öncesi ortalamanın
 (a_ref) yerçekimi yerine hareketin bir kısmını içermesi. Gerçek kayıtlarda bu kural yeniden
 değerlendirilecek.
+
+## İlk gerçek veri: düşürme denemesi
+
+Donanım ekibi 4 Aralık 2026'da kodları gerçek kartlara yükledi ve breadboard üzerindeki sensör
+kartını 10, 20 ve 30 cm'den yumuşak bir yüzeye beşer kez düşürdü (sporcu ya da insan yok; deney
+düzeneği danışmanın yönlendirmesiyle). Her düşürmenin kartın ÖZET sonucu ve 480 ham örneği
+donanım ekibinin deposunda (`data/hafta6_dusurme`). Bu yazılımın bağımsız hesabı aynı ham
+veride çalıştırıldı:
+
+```
+python araclar\gercek_dusurme_karsilastir.py <donanım deposu>\data\hafta6_dusurme
+```
+
+Sonuçlar: [docs/gercek_dusurme_karsilastirma.md](docs/gercek_dusurme_karsilastirma.md).
+
+- **Kart ↔ bağımsız hesap:** 15 düşürmenin hepsinde tepe ivme, HIC15, Δv ve darbe süresinde fark
+  yalnızca paketteki çözünürlük kadar (ör. tepe ivmede ≤ 0,005 g, HIC15'te ≤ 0,05). Bu, simülatör
+  dışındaki **ilk gerçek kart–bilgisayar uyumu** ölçümüdür. Önemli bir ders: kalibrasyon sabitleri
+  iki tarafta aynı olmadan (bu yazılım önce 20,5 LSB/g ve 0 ofset kullanıyordu) tepe ivmede
+  %3–5, HIC15'te %10–17 fark çıkıyordu.
+- **Darbe ayrımı gerçek veride beklendiği gibi çalışmadı:** Simülatörde kask düşmesini yakalayan
+  "serbest düşme" kuralı (tetik öncesi 50 ms'nin ortalaması < 0,5 g) gerçek düşürmelerde hiç
+  tetiklenmedi. Pencerenin başı serbest düşmeyi gösteriyor (çoğu denemede ilk 30 ms ≈ 0,2–0,6 g),
+  ama yumuşak yüzeyde çarpma tetikten birkaç ms önce başladığı için pencerenin ortalaması 1–2,5 g'ye
+  çıkıyor. Ayrıca bazı düşürmeler, sekme nedeniyle "salınım" kuralına düştü. Bu, simülatörün
+  gerçek sinyalleri tam temsil etmediğini doğruluyor; kurallar gerçek etiketli kayıtlarla
+  yeniden ayarlanacak (ör. serbest düşmeye pencerenin yalnız ilk kısmında bakmak).
+- **Açık soru:** Düşürme denemesindeki olaylar ayrım açısından "darbe" mi "darbe değil" mi
+  sayılmalı? Kayıt protokolünde "kaskı bırakma" darbe değil olarak tanımlı; düşürme ise bilinen
+  hızla yapılan kontrollü bir çarpma. Bu, danışmanla netleştirilecek.
 
 ## Simülatör ve test verisi
 
@@ -655,5 +694,7 @@ Gerçek cihaza geçiş tek ayardır: `python araclar\simulator_dene.py --port CO
 - [x] Kayıt protokolü
 - [x] Başarı ölçütleri için kaynaklı hedef önerisi (danışmanla kesinleşecek)
 - [ ] Donanımdan beklenenler: kalibrasyon sabitleri, eksen yönleri, çerçeveli USB çıkışı
-- [ ] İlk gerçek kayıt, seri porta geçiş ve gerçek etiketli küme
+- [x] İlk gerçek veri: donanım ekibinin düşürme denemesinde kart ↔ bağımsız hesap karşılaştırması
+- [ ] Darbe ayrımının gerçek veriye göre yeniden ayarlanması (serbest düşme kuralı)
+- [ ] Gerçek kartla bu uygulama üzerinden canlı kayıt ve gerçek etiketli küme
 - [ ] Risk eşikleri için kaynaklı literatür taraması (danışmanla karar)

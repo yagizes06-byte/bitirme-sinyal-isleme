@@ -42,11 +42,12 @@ DV_ESIK_G_GECICI = 2.0
 class Kalibrasyon:
     """ivme_g = (ham - ofset_lsb) / lsb_per_g ;  jiro_dps = ham * jiro_dps_per_lsb
 
-    Varsayılanlar kartın kodundaki değerlerdir (ofset 0, 20,5 LSB/g; veri sayfasındaki tipik
-    değer). Kartın 6 yönlü kalibrasyon sabitleri gelince README'ye yazılıp burada kullanılacak.
+    Varsayılanlar, donanım ekibinin 6 yönlü statik kalibrasyonla ölçüp kartın koduna
+    (09_darbe_verici: OFSET_LSB, LSB_PER_G) yazdığı sabitlerdir. Kart değişirse iki tarafta
+    birlikte güncellenir (README > Sürüm 1 için sabitler).
     """
-    ofset_lsb: tuple[float, float, float] = (0.0, 0.0, 0.0)
-    lsb_per_g: tuple[float, float, float] = (20.5,) * 3
+    ofset_lsb: tuple[float, float, float] = (6.96, 9.40, -7.55)
+    lsb_per_g: tuple[float, float, float] = (19.946, 19.451, 19.908)
     jiro_dps_per_lsb: float = 1 / 16.4
 
 

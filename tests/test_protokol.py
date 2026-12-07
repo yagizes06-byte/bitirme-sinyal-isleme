@@ -236,3 +236,16 @@ def test_tamamlanan_olaya_gec_gelen_kopya_yeni_olay_acmaz():
     assert b.ekle(parcalar[7], 0.2) == [] and b.ekle(ornek_ozet(sira_no=30), 0.2) == []
     assert b.zaman_asimi_kontrol(5.0) == []                # eksik olay oluşmadı
     assert b.sayac.gec_kopya == 2 and b.sayac.eksik_olay == 0
+
+
+def test_surum2_ozet_ekleri_okunur():
+    # Donanım ekibinin sürüm 2'si: ilk 29 bayt aynı, sona <HHiB> (9 bayt) eklendi -> 38 bayt
+    v1 = bytearray(paketle(ornek_ozet()))
+    v1[0] = 2
+    paket = bytes(v1) + struct.pack("<HHiB", 175, 1234, -850, 1)
+    assert len(paket) == 38
+    o = coz(paket)
+    assert o.surum == 2 and o.hic15 == pytest.approx(42.5)              # sürüm 1 alanları aynen
+    assert (o.adxl_tepe_ornek, o.mpu_bayrak) == (175, 1)
+    assert o.mpu_tepe_ivme_g == pytest.approx(12.34) and o.mpu_tepe_dt_ms == pytest.approx(-0.85)
+    assert coz(paketle(ornek_ozet())).v2 is None                        # sürüm 1'de ek yok

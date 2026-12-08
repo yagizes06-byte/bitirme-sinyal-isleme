@@ -1,0 +1,8 @@
+﻿blok;etiket;olay;planlanan;yapilan;not
+1;darbe;onden duz yumruk;10;;
+2;darbe;yandan krose (5 sag 5 sol);10;;
+3;darbe;alttan/ustten (5 aparkat 5 ustten);10;;
+4;darbe_degil;sensore parmakla tiklama;10;;
+5;darbe_degil;kaski birakma (bos kask 20-30 cm);10;;
+6;darbe_degil;sert bas hareketi (manken elle);10;;
+7;darbe;gecikme olcumu (videolu);10;;

@@ -43,7 +43,7 @@ from darbe.protokol import CerceveAyristirici, Olay, OlayBirlestirici    # noqa:
 
 EK_SUTUNLAR = ["alinan_parca", "parca_toplam", "eksik_parcalar", "crc_hatasi_bu_olayda",
                "crc_hatasi_toplam", "fark_tepe_g", "fark_hic15", "fark_delta_v_m_s",
-               "fark_sure_us"]
+               "fark_sure_us", "yazilim_gecikme_ms"]
 SUTUNLAR = OLAY_SUTUNLARI[:4] + EK_SUTUNLAR + OLAY_SUTUNLARI[4:]
 RENK = {0: "Yeşil", 1: "Sarı", 2: "Kırmızı"}
 
@@ -57,8 +57,9 @@ def yaz(yol: Path, satirlar: list[list], kip: str = "w", basamak: int = 4) -> No
 class Deneme:
     """Baytları alır, olayları kapatır, dosyalara yazar. Kaynaktan bağımsızdır."""
 
-    def __init__(self, klasor: Path, ad: str, kal: Kalibrasyon = Kalibrasyon()):
-        self.kal = kal
+    def __init__(self, klasor: Path, ad: str, kal: Kalibrasyon = Kalibrasyon(),
+                 blok: int = 0, etiket: str = ""):
+        self.kal, self.blok, self.etiket = kal, blok, etiket
         self.ayr = CerceveAyristirici()
         self.bir = OlayBirlestirici(zaman_asimi_s=1.0)
         self.olaylar_yolu = klasor / f"{ad}_olaylar.csv"
@@ -73,6 +74,9 @@ class Deneme:
         yaz(self.olaylar_yolu, [SUTUNLAR])
 
     def besle(self, veri: bytes, simdi_s: float) -> list[dict]:
+        """veri: porttan az önce okunan baytlar. Bir olayın son paketi bu baytlardaysa
+        yazilim_gecikme_ms = okumadan sonucun hesaplanıp dosyaya yazılmasına kadar geçen süre."""
+        t_oku = time.perf_counter()
         if veri and self.ilk_bayt_s is None:
             self.ilk_bayt_s = simdi_s
         biten: list[Olay] = []
@@ -80,12 +84,14 @@ class Deneme:
             biten += self.bir.ekle(p, simdi_s)
             if self.ilk_durum is None and self.bir.son_durum is not None:
                 self.ilk_durum = self.bir.son_durum
+        tamam = list(biten)
         biten += self.bir.zaman_asimi_kontrol(simdi_s)
-        return [self._kapat(o) for o in biten]
+        return [self._kapat(o, t_oku if o in tamam else None) for o in biten]
 
-    def _kapat(self, olay: Olay) -> dict:
+    def _kapat(self, olay: Olay, t_oku: float | None = None) -> dict:
         s = olayi_degerlendir(olay, self.kal)
-        d = olay_satiri(s, datetime.now(), 0)
+        d = olay_satiri(s, datetime.now(), self.blok)
+        d["etiket"] = self.etiket
         toplam = olay.parca_toplam
         crc = self.ayr.sayac.crc_hatasi
         d.update(alinan_parca=len(olay.parcalar), parca_toplam=toplam,
@@ -97,9 +103,6 @@ class Deneme:
             d.update(fark_tepe_g=abs(o.tepe_ivme_g - p.tepe_g), fark_hic15=abs(o.hic15 - p.hic15),
                      fark_delta_v_m_s=abs(o.delta_v_mm_s / 1000.0 - p.delta_v_m_s),
                      fark_sure_us=abs(o.darbe_suresi_us - p.darbe_suresi_ms * 1000.0))
-        self.satirlar.append(d)
-        self.kapanan += 1
-        yaz(self.olaylar_yolu, [[d.get(k) if d.get(k) is not None else "" for k in SUTUNLAR]], "a")
         if s.durum == "tamam":
             ham = []
             for i in range(len(s.ham)):
@@ -108,13 +111,19 @@ class Deneme:
                            [round(float(v), 4) for v in s.a_g[i]] +
                            [round(float(v), 2) for v in s.w_dps[i]])
             yaz(self.ham_yolu, ham, "a")
+        if t_oku is not None:
+            d["yazilim_gecikme_ms"] = (time.perf_counter() - t_oku) * 1000.0
+        self.satirlar.append(d)
+        self.kapanan += 1
+        yaz(self.olaylar_yolu, [[d.get(k) if d.get(k) is not None else "" for k in SUTUNLAR]], "a")
         return d
 
     def en_buyuk_farklar(self) -> dict:
         def maks(k):
             v = [d[k] for d in self.satirlar if d.get(k) is not None]
             return max(v) if v else None
-        return {k: maks(k) for k in ("fark_tepe_g", "fark_hic15", "fark_delta_v_m_s", "fark_sure_us")}
+        return {k: maks(k) for k in ("fark_tepe_g", "fark_hic15", "fark_delta_v_m_s", "fark_sure_us",
+                                     "yazilim_gecikme_ms")}
 
     def sayaclari_yaz(self, ek: dict) -> dict:
         c, b = self.ayr.sayac, self.bir.sayac
@@ -147,7 +156,11 @@ def main() -> None:
     ap.add_argument("--port", help="COM8 gibi alıcı portu ya da 'sim'")
     ap.add_argument("--dosya", help="kaydedilmiş *_usb_akisi.bin dosyasını yeniden işle")
     ap.add_argument("--portlar", action="store_true", help="takılı seri portları listele")
-    ap.add_argument("--olay", type=int, default=5, help="bu kadar olay gelince dur (varsayılan 5)")
+    ap.add_argument("--olay", type=int, default=5,
+                    help="bu kadar olay gelince dur (varsayılan 5; 0 = sınırsız, Ctrl+C ile bitir)")
+    ap.add_argument("--blok", type=int, default=0, help="ölçüm bloğu numarası (raunt sütununa)")
+    ap.add_argument("--etiket", default="", choices=("", "darbe", "darbe_degil"),
+                    help="bu bloktaki planlı olayların etiketi")
     ap.add_argument("--sure", type=float, default=600.0, help="en fazla bekleme, s (varsayılan 600)")
     ap.add_argument("--ad", default="darbe5", help="dosya adlarının başı")
     ap.add_argument("--klasor", default=str(Path("data") / "gercek_kart"))
@@ -166,7 +179,7 @@ def main() -> None:
 
     klasor = Path(a.klasor)
     klasor.mkdir(parents=True, exist_ok=True)
-    deneme = Deneme(klasor, a.ad)
+    deneme = Deneme(klasor, a.ad, blok=a.blok, etiket=a.etiket)
     baslik = (f"{'olay':>5} {'durum':6} {'parça':>7}{'CRC':>4} {'seviye':8} {'kart tepe':>8} "
               f"{'py tepe':>8} {'kart HIC':>8} {'py HIC':>8} {'kart Δv':>7} {'py Δv':>7} ayrım")
     baslangic = datetime.now()
@@ -192,13 +205,13 @@ def main() -> None:
             kaynak = kaynak_olustur(a.port)
             akis = open(klasor / f"{a.ad}_usb_akisi.bin", "wb")
         kaynak_adi = kaynak.ad
-        print(f"Kaynak: {kaynak.ad}. {a.olay} olay bekleniyor (en fazla {a.sure:g} s). "
-              f"Durdurmak için Ctrl+C.")
+        hedef = f"{a.olay} olay bekleniyor" if a.olay else "olay sınırı yok"
+        print(f"Kaynak: {kaynak.ad}. {hedef} (en fazla {a.sure:g} s). Durdurmak için Ctrl+C.")
         t0 = time.monotonic()
         t = 0.0
         durum_yazildi = uyari_yazildi = False
         try:
-            while t <= a.sure and deneme.kapanan < a.olay:
+            while t <= a.sure and (a.olay == 0 or deneme.kapanan < a.olay):
                 veri = kaynak.oku(t)
                 if akis and veri:
                     akis.write(veri)
@@ -242,6 +255,9 @@ def main() -> None:
         print(f"Kart-bilgisayar en büyük farklar: tepe {f['fark_tepe_g']:.4f} g, "
               f"HIC15 {f['fark_hic15']:.3f}, Δv {f['fark_delta_v_m_s']:.4f} m/s, "
               f"süre {f['fark_sure_us']:.1f} µs")
+    if f["yazilim_gecikme_ms"] is not None:
+        print(f"Yazılım gecikmesi (son paketin okunmasından sonucun yazılmasına), en kötü: "
+              f"{f['yazilim_gecikme_ms']:.1f} ms")
     print(f"Yazıldı: {deneme.olaylar_yolu}, {deneme.ham_yolu}, {deneme.sayac_yolu}")
 
 

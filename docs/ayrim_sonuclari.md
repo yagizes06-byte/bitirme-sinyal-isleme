@@ -41,12 +41,12 @@ Yöntem: `src/darbe/ayrim.py` (kural tabanlı). Kullanılan ilk eşikler:
 | 23 | darbe degil | darbe değil | tepe genişliği 0.94 ms: titreşim ya da sert yüzey | evet |
 | 25 | darbe degil | darbe değil | tepe genişliği 0.62 ms: titreşim ya da sert yüzey | evet |
 | 27 | darbe degil | darbe değil | tepe genişliği 0.62 ms: titreşim ya da sert yüzey | evet |
-| 29 | darbe degil | darbe değil | yön tutarlılığı 0.28: ileri-geri salınım | evet |
+| 29 | darbe degil | darbe değil | yön tutarlılığı 0.26: ileri-geri salınım | evet |
 | 31 | darbe degil | darbe değil | tepe genişliği 37.5 ms: yumuşak baş hareketi | evet |
 | 33 | darbe degil | darbe değil | tepe genişliği 25.3 ms: yumuşak baş hareketi | evet |
-| 35 | darbe degil | darbe değil | tetik öncesi ivme 0.02 g: serbest düşme, kask başta değil | evet |
-| 37 | darbe degil | darbe değil | tetik öncesi ivme 0.05 g: serbest düşme, kask başta değil | evet |
-| 39 | darbe degil | darbe değil | tetik öncesi ivme 0.07 g: serbest düşme, kask başta değil | evet |
+| 35 | darbe degil | darbe değil | tetik öncesi ivme 0.04 g: serbest düşme, kask başta değil | evet |
+| 37 | darbe degil | darbe değil | tetik öncesi ivme 0.07 g: serbest düşme, kask başta değil | evet |
+| 39 | darbe degil | darbe değil | tetik öncesi ivme 0.08 g: serbest düşme, kask başta değil | evet |
 
 ## Rastgele sentetik küme (399 olay, tohum 7)
 
@@ -60,7 +60,7 @@ Yöntem: `src/darbe/ayrim.py` (kural tabanlı). Kullanılan ilk eşikler:
 
 | Olay türü | Sayı | Karar dağılımı (kural: sayı) |
 |---|---|---|
-| bas_hareketi | 63 | uzun_yumusak: 34, salinim: 29 |
+| bas_hareketi | 63 | uzun_yumusak: 32, salinim: 30, serbest_dusme: 1 |
 | dikdortgen | 70 | darbe: 70 |
 | kask_birakma | 68 | serbest_dusme: 68 |
 | titresim | 68 | cok_kisa: 68 |

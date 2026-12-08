@@ -21,9 +21,9 @@ eksik;0
 ayrim_darbe;10
 ayrim_darbe_degil;10
 maks_tepe_g;200,000000
-maks_hic15;1749,200000
-ort_mutlak_fark_hic_yuzde;0,043247
-maks_mutlak_fark_hic_yuzde;0,265105
+maks_hic15;1749,400000
+ort_mutlak_fark_hic_yuzde;0,114679
+maks_mutlak_fark_hic_yuzde;0,582868
 raunt_sayisi;1
 cerceve_gecerli;561
 crc_hatasi;0

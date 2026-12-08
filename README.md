@@ -501,7 +501,8 @@ Hepsi kartın 10 g tetik eşiğini aşacak şekilde seçildi (aşmayan olayı ka
 | Sert baş hareketi (eskiv, kafa sallama) | `darbe_degil` | uzun, yumuşak yarım sinüs | tepe 11–16 g, süre 40–120 ms |
 | Kaskın yere bırakılması/düşmesi | `darbe_degil` | önce serbest düşme (≈ 0 g), sonra kısa çarpma ve 3 sekme | ilk çarpma tepe 20–90 g, 0,8–2 ms |
 
-Tüm olaylarda: yerçekimi +z yönünde 1 g, sensör gürültüsü 0,2 g (standart sapma), ADXL375
+Tüm olaylarda: yerçekimi +z yönünde 1 g, sensör gürültüsü X/Y/Z = 0,235 / 0,255 / 0,340 g
+(standart sapma; gerçek kartta ölçüldü, aşağıya bak), ADXL375
 ölçüm sınırında (±200 g) kırpma ve doyma bayrağı, jiroskop 1 kHz'de yenilenip tutulur
 (gerçek karttaki gibi), istenirse paketlerin rastgele bir oranı kaybolur. Rastgele seansta
 olayların %20'si darbe değildir (`hareket_orani`). Seviye için kullanılan HIC15 eşikleri
@@ -511,10 +512,11 @@ kartla aynıdır (tepe ivme 66 / 106 g).
 
 - Darbe biçimleri ideal matematiksel şekillerdir. Gerçek darbede kask köpüğü, kafa–boyun
   hareketi, birden çok tepe ve eksenler arası karmaşık ilişki vardır.
-- Gürültü yalnız beyaz Gauss gürültüsüdür. Sensörün iç alçak geçiren filtresi (≈ 1600 Hz),
-  sıcaklık kayması, kablo ve montaj titreşimi modellenmedi.
-- Kalibrasyon kusursuz kabul edildi (ofset 0, tipik duyarlılık); gerçek kartta eksenler
-  arası duyarlılık farkı ve ofset olacak.
+- Gürültünün **büyüklüğü** gerçek karttan ölçüldü, ama biçimi beyaz Gauss gürültüsü kabul
+  edildi. Sensörün iç alçak geçiren filtresi (≈ 1600 Hz), sıcaklık kayması, kablo ve
+  montaj titreşimi modellenmedi.
+- Simülatörde sensör kartın kalibrasyon sabitlerine tam uyar. Gerçek kartta küçük artık
+  hata var: durağan kayıtta X/Y ortalaması 0 yerine ≈ −0,07 / −0,08 g çıktı.
 - Jiroskop sinyali ivmeden türetilmiyor, ayrı ve basit bir biçimle üretiliyor.
 - Darbe olmayan olaylar darbeden **ayrışacak şekilde** tasarlandı (süre, salınım, serbest
   düşme). Gerçek veride sınıflar daha çok örtüşecek; bu yüzden asıl sınama gerçek
@@ -662,12 +664,15 @@ cd /d C:\darbe_olcer
 py -3.12 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-pytest -v
+python -m pytest -v
 python araclar\analiz_ornekleme.py
 python araclar\simulator_dene.py
 python araclar\etiketli_test_kumesi.py
 python araclar\ayrim_degerlendir.py
 python araclar\filtre_karsilastirma.py
+python araclar\gurultu_analiz.py <gürültü kaydı.csv> --sure 60
+python araclar\gercek_kart_deneme.py --portlar
+python araclar\gercek_kart_deneme.py --port COM8 --olay 10 --ad darbe10
 python calistir.py
 ```
 
@@ -695,6 +700,7 @@ Gerçek cihaza geçiş tek ayardır: `python araclar\simulator_dene.py --port CO
 - [x] Başarı ölçütleri için kaynaklı hedef önerisi (danışmanla kesinleşecek)
 - [ ] Donanımdan beklenenler: kalibrasyon sabitleri, eksen yönleri, çerçeveli USB çıkışı
 - [x] İlk gerçek veri: donanım ekibinin düşürme denemesinde kart ↔ bağımsız hesap karşılaştırması
+- [x] Gerçek durağan gürültü ölçümü; simülatör gürültüsü ölçülen değere güncellendi
 - [ ] Darbe ayrımının gerçek veriye göre yeniden ayarlanması (serbest düşme kuralı)
 - [ ] Gerçek kartla bu uygulama üzerinden canlı kayıt ve gerçek etiketli küme
 - [ ] Risk eşikleri için kaynaklı literatür taraması (danışmanla karar)

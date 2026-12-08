@@ -19,7 +19,11 @@ simülatörde bile "kart sonucu" ile "Python doğrulaması" iki ayrı uygulamad�
 VARSAYIMLAR (ölçüm ya da literatür değeri DEĞİLDİR, yalnız deneme verisi üretmek içindir):
   - darbe şekilleri (yarım sinüs, üçgen, dikdörtgen), tepe 15-180 g, süre 4-15 ms
   - darbe olmayan olayların biçimleri ve aralıkları (aşağıdaki HAREKET_ARALIKLARI)
-  - sensör gürültüsü 0,2 g (standart sapma), yerçekimi +z yönünde 1 g
+  - yerçekimi +z yönünde 1 g; gürültü beyaz (her örnek bağımsız) kabul edilir
+ÖLÇÜLEN:
+  - sensör gürültüsü (standart sapma) X/Y/Z = 0,235 / 0,255 / 0,340 g: kart masada hareketsiz,
+    MPU6050 açık (09 ile aynı koşul), 60 s, 3192 örnek/s (donanım deposu
+    data/hafta6_gurultu/gurultu_3200hz_mpu_acik.csv, araclar/gurultu_analiz.py ile hesaplandı)
   - jiroskop 1 kHz'de yenilenir ve son değer tutulur
   - seviye: kartın kuralı (tepe ivme 66 / 106 g, hesap.seviye_tepe ile aynı; kaynak README)
 """
@@ -41,7 +45,7 @@ from .sentetik import darbe_sekli
 
 JIRO_MAKS_DPS = 2000.0
 JIRO_YENILEME_HZ = 1000.0             # varsayım
-GURULTU_G = 0.2                       # varsayım
+GURULTU_G = (0.235, 0.255, 0.340)     # ölçülen, X/Y/Z std (g); kaynak yukarıda
 SEKILLER = ("yarim_sinus", "ucgen", "dikdortgen")              # darbe
 HAREKETLER = ("titresim", "bas_hareketi", "kask_birakma")        # darbe değil
 # (tepe g aralığı, süre s aralığı) - VARSAYIM; hepsi kartın 10 g tetik eşiğini aşacak biçimde
@@ -156,7 +160,7 @@ class KartSimulatoru:
     """Darbe tanımından sözleşmeye uygun paketler (1 ÖZET + HAM parçalar) üretir."""
 
     def __init__(self, tohum: int = 1, kal: Kalibrasyon = Kalibrasyon(),
-                 fs: float = ORNEKLEME_HZ, gurultu_g: float = GURULTU_G, cihaz_id: int = 1,
+                 fs: float = ORNEKLEME_HZ, gurultu_g=GURULTU_G, cihaz_id: int = 1,
                  pil_mv: int = 3900):
         self.rng = np.random.default_rng(tohum)
         self.kal, self.fs, self.gurultu_g = kal, fs, gurultu_g
@@ -181,7 +185,7 @@ class KartSimulatoru:
             a1, yer = _hareket_sinyali(d, t, self.rng)
         a = np.outer(a1, u)
         a += np.outer(yer, [0.0, 0.0, 1.0])                # yerçekimi (varsayım: +z)
-        a += self.rng.normal(0.0, self.gurultu_g, a.shape)
+        a += self.rng.normal(0.0, np.broadcast_to(self.gurultu_g, (3,)), a.shape)
         doydu_a = bool(np.any(np.abs(a) >= ADXL_MAKS_G))
         a = np.clip(a, -ADXL_MAKS_G, ADXL_MAKS_G)
         # jiro: darbeyle aynı sürede yarım sinüs, 1 kHz'de yenilenip tutulur

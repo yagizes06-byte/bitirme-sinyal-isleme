@@ -477,6 +477,82 @@ Sonuçlar: [docs/gercek_dusurme_karsilastirma.md](docs/gercek_dusurme_karsilasti
   sayılmalı? Kayıt protokolünde "kaskı bırakma" darbe değil olarak tanımlı; düşürme ise bilinen
   hızla yapılan kontrollü bir çarpma. Bu, danışmanla netleştirilecek.
 
+## İlk gerçek deneme: gerçek kartla uçtan uca (10 Aralık 2026)
+
+Simülatör yerine ilk kez gerçek kartlar kullanıldı. Kart kodlarını donanım ekibi yükledi:
+vericide `09_darbe_verici` (tetik 10 g), alıcıda `10_cerceveli_alici`. Alıcı benim bilgisayarıma
+USB ile bağlandı (COM6); paketleri bu yazılım işledi. Sensör kartı breadboard üzerinde, masada.
+Darbe olarak kalem sapıyla breadboard'un kenarına 10 hafif vuruş yapıldı; insan ya da kask yok.
+Gürültü kaydını aynı kartla donanım ekibi kendi bilgisayarında aldı (7 Aralık); analizi bu
+yazılımla yapıldı.
+
+```
+python araclar\gercek_kart_deneme.py --port COM6 --olay 10 --ad darbe10
+python araclar\gurultu_analiz.py data\gercek_kart\gurultu_60s_3200hz_mpu_acik.csv --sure 60
+```
+
+Dosyalar (`data/gercek_kart/`): `darbe10_usb_akisi.bin` (alıcıdan gelen bütün baytlar,
+işlenmemiş), `darbe10_olaylar.csv`, `darbe10_ham.csv`, `darbe10_sayaclar.csv`,
+`gurultu_60s_3200hz_mpu_acik.csv` (ham), `gurultu_60s_3200hz_mpu_acik_ozet.csv`.
+
+### Olaylar: kartın hesabı ve bağımsız hesap
+
+| Olay | Durum | Parça | CRC hatası | Kart seviyesi | Tepe kart (g) | Tepe PC (g) | HIC15 kart | HIC15 PC | Δv kart (m/s) | Δv PC (m/s) | Ayrım |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 36 | tamam | 26/26 | 0 | Yeşil | 17,25 | 17,25 | 0,40 | 0,40 | 0,048 | 0,048 | çok kısa |
+| 39 | tamam | 26/26 | 0 | Yeşil | 13,43 | 13,43 | 0,80 | 0,81 | 0,070 | 0,070 | çok kısa |
+| 42 | tamam | 26/26 | 0 | Yeşil | 42,53 | 42,53 | 3,70 | 3,69 | 0,047 | 0,047 | çok kısa |
+| 45 | tamam | 26/26 | 0 | Yeşil | 43,83 | 43,83 | 4,00 | 4,04 | 0,175 | 0,175 | salınım |
+| 48 | tamam | 26/26 | 0 | Yeşil | 45,91 | 45,91 | 4,50 | 4,46 | 0,139 | 0,139 | çok kısa |
+| 51 | tamam | 26/26 | 0 | Yeşil | 17,68 | 17,68 | 0,70 | 0,69 | 0,038 | 0,038 | çok kısa |
+| 53 | tamam | 26/26 | 0 | Yeşil | 14,49 | 14,49 | 0,70 | 0,66 | 0,090 | 0,090 | çok kısa |
+| 56 | tamam | 26/26 | 0 | Yeşil | 23,75 | 23,75 | 2,30 | 2,27 | 0,157 | 0,157 | salınım |
+| 59 | tamam | 26/26 | 0 | Yeşil | 44,70 | 44,70 | 6,60 | 6,63 | 0,067 | 0,067 | çok kısa |
+| 62 | tamam | 26/26 | 0 | Sarı | 89,54 | 89,54 | 23,70 | 23,71 | 0,159 | 0,159 | çok kısa |
+
+### İletişim ve uyum özeti
+
+| Ölçüm | Sonuç |
+|---|---|
+| Vuruş / olay | 10 vuruş → 10 olay (kaçan yok, çift olay yok) |
+| Tamam / eksik olay | 10 / 0 |
+| Çerçeve | geçerli 294, CRC hatası 0, atlanan bayt 0, çözüm hatası 0 |
+| Paket | ÖZET 10, DURUM 24, HAM 260 (10 × 26); kayıp sira_no 0, geç kopya 0 |
+| Protokol sürümü | 2 (ÖZET 38 bayt) |
+| Kart–PC en büyük fark | tepe 0,0044 g · HIC15 0,044 · Δv 0,0004 m/s · süre 0,5 µs |
+| Yazılım gecikmesi (en kötü) | 10,4 ms |
+| Verici–alıcı mesafesi, ortam | ___ |
+| Pil gerilimi (DURUM) | 0 mV: verici USB'den beslendi; pil ölçümü ___ |
+
+### Durağan gürültü (MPU6050 açık, 60 s, 191 530 örnek, 3192,2 örnek/s, FIFO taşması 0)
+
+| Eksen | Ortalama (LSB) | Std (LSB) | Ortalama (g) | Std (g) | Tepe-tepe (g) |
+|---|---|---|---|---|---|
+| X | 5,59 | 4,693 | −0,0685 | 0,2353 | 3,710 |
+| Y | 7,75 | 4,967 | −0,0848 | 0,2554 | 4,010 |
+| Z | 12,15 | 6,776 | 0,9896 | 0,3404 | 5,224 |
+| Bileşke | — | — | 1,0603 | 0,3215 | en büyük 3,623 g |
+
+### Yorum
+
+- **Kart ↔ bağımsız hesap:** 10 olayın hepsinde fark, paketteki çözünürlüğün yarısından
+  küçük (tepe 0,01 g → ≤ 0,005 g; HIC15 0,1 → ≤ 0,05; Δv 1 mm/s → ≤ 0,0005 m/s; süre 1 µs →
+  ≤ 0,5 µs). Yani fark yalnız yuvarlamadan geliyor; iki hesap gerçek kartta da aynı sonucu
+  veriyor. Bu, düşürme denemesindeki sonucu (bkz. önceki bölüm) canlı akışta doğruluyor.
+- **Paket kaybı:** 294 çerçevenin hiçbiri bozuk ya da kayıp değil; 10 olayın 260 HAM parçasının
+  hepsi geldi. Ancak örnek küçük (10 olay) ve deneme masada, kısa mesafede yapıldı. Donanım
+  ekibi kalabalık ortamda gidiş-dönüş %2,4 kayıp ölçmüştü; kaskın içinde ve ring mesafesinde
+  kayıp ayrıca ölçülmeli.
+- **Gürültü tetiği tetiklemez:** Durağan kayıtta bileşke ivme 60 s boyunca en çok 3,6 g'ye çıktı;
+  tetik eşiği 10 g. Z ortalaması 0,99 g, kalibrasyonun doğru olduğunu gösteriyor; X/Y'de kalan
+  ≈ −0,07 / −0,08 g, kalibrasyon artığı ya da masanın eğimi olabilir.
+- **Ayrımın gerekliliği:** Kalemle vuruşların hepsi ayrımda "darbe değil" çıktı; kayıt
+  protokolünde sensöre tıklama zaten bu sınıftadır. Ama 62 numaralı vuruş 89,54 g'ye ulaştı ve
+  kart, seviyeyi yalnız tepe ivmeden verdiği için **Sarı** gösterdi. Ayrım katmanı olmasaydı
+  bu bir yanlış alarm olurdu.
+- **Tetik:** Önceki denemede kalemle 9 vuruş 10 olay üretmişti; bu denemede 10 vuruş 10 olay
+  verdi.
+
 ## Simülatör ve test verisi
 
 Gerçek kart hazır olmadığı için yazılım bir **simülatörle** geliştirildi
@@ -702,5 +778,6 @@ Gerçek cihaza geçiş tek ayardır: `python araclar\simulator_dene.py --port CO
 - [x] İlk gerçek veri: donanım ekibinin düşürme denemesinde kart ↔ bağımsız hesap karşılaştırması
 - [x] Gerçek durağan gürültü ölçümü; simülatör gürültüsü ölçülen değere güncellendi
 - [ ] Darbe ayrımının gerçek veriye göre yeniden ayarlanması (serbest düşme kuralı)
-- [ ] Gerçek kartla bu uygulama üzerinden canlı kayıt ve gerçek etiketli küme
+- [x] Gerçek kartla bu uygulama üzerinden ilk canlı kayıt (10 olay, 26/26 parça, CRC 0)
+- [ ] Gerçek etiketli küme ve ölçüm (duyarlılık, yanlış alarm, gecikme)
 - [ ] Risk eşikleri için kaynaklı literatür taraması (danışmanla karar)

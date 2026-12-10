@@ -129,6 +129,7 @@ bunlara geç gelen kopya parçalar yeni olay açmıyor, `gec_kopya` sayacında s
 | MPU6050 okuma hızı | 991,8–994,8 okuma/s, hata 0 | Simülatördeki 1 kHz varsayımıyla uyumlu |
 | ESP-NOW kaybı | kalabalık ortamda, ≈ 20 cm: 1000 paketin 24'ünün yankısı gelmedi (gidiş-dönüş %2,4); 24'ün 20'si ≈ 5 s içinde tek patlama. Sensörsüz kontrol: %0,4 | Bir olay 27 paket. Kayıplar öbek hâlinde geldiği için bir patlama tüm olayı götürür. Öneri: kart, ESP-NOW gönderim geri bildirimine göre başarısız parçayı yeniden göndersin |
 | Tetik | denenen kodda 10 g; yeni kodda 8 g (denenmedi). Kalemle 9 vuruş 10 olay üretti | Bir vuruşun iki olay üretmesi, sözleşmedeki "tetikten sonraki 100 ms içindeki ikinci aşım aynı olaya dahil" kuralıyla önlenmeli |
+| Canlı deneme (10 Aralık, bu yazılımla, COM6) | 10 vuruş → 10 olay; 26/26 parça, CRC 0, kayıp sira_no 0; kart–PC farkı çözünürlük düzeyinde | Önceki "9 vuruş 10 olay" bu kodda tekrarlanmadı. DURUM'da pil 0 mV geldi (verici USB'den beslendi): pil ölçümü kartta var mı, donanım ekibine soruldu |
 | Kalemle vuruş tepesi | 10,19–23,77 g | "Darbe değil" sınıfının tetiği geçebildiğini doğruluyor (protokolde 4. blok) |
 
 ## Raporda belirtilecek sınırlamalar

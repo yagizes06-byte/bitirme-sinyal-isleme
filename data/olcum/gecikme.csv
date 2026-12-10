@@ -1,11 +1,12 @@
-﻿olay;fps;carpma_kare;ekran_kare;gecikme_ms;not
-1;240;;;;
-2;240;;;;
-3;240;;;;
-4;240;;;;
-5;240;;;;
-6;240;;;;
-7;240;;;;
-8;240;;;;
-9;240;;;;
-10;240;;;;
+﻿olay_no;video_vurus_s;video_ekran_s;video_yavaslatma;not
+397;3,540;5,294;4;agir cekim bolumu
+400;10,860;12,530;4;agir cekim bolumu
+403;18,950;20,672;4;agir cekim bolumu
+406;26,990;28,612;4;agir cekim bolumu
+410;36,830;38,496;4;agir cekim bolumu
+413;44,800;46,603;4;agir cekim bolumu
+416;52,840;54,812;4;agir cekim bolumu
+419;60,290;60,622;1;normal hiz bolumu
+422;62,220;62,632;1;normal hiz bolumu
+424;64,210;64,575;1;normal hiz bolumu
+426;65,230;65,580;1;normal hiz bolumu

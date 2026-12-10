@@ -553,6 +553,49 @@ işlenmemiş), `darbe10_olaylar.csv`, `darbe10_ham.csv`, `darbe10_sayaclar.csv`,
 - **Tetik:** Önceki denemede kalemle 9 vuruş 10 olay üretmişti; bu denemede 10 vuruş 10 olay
   verdi.
 
+## Ölçüm sonuçları (Adım 6, 10 Aralık 2026)
+
+Kask ve manken düzeneği hazır olmadığı için ölçümler breadboard üzerindeki gerçek kartla yapıldı;
+kimse kaskı takmadı, insana darbe yok. Ölçüm bloklarından yapılabilenler: Blok 4 (kalemle tıklama,
+"darbe değil") ve Blok 7 (videolu gecikme, kalemle); ayrıca 1 m ve 5 m'de 5'er dakikalık iletişim
+kaydı. Darbe blokları (1–3), kaskı bırakma (5) ve baş hareketi (6) kask/manken gerektirdiği için
+yapılmadı (`data/olcum/bloklar.csv`). Bütün sayılar şu araçların çıktısıdır:
+
+```
+python araclar\gecikme_hesapla.py
+python araclar\olcum_ozet.py          (ayrıntı: docs/olcum_sonuclari.md)
+```
+
+| Ölçüt | Veri | Sonuç | Hedef | Durum |
+|---|---|---|---|---|
+| Kart ↔ bağımsız hesap uyumu | 41 gerçek olay | Mutlak fark (ort ± std, en çok): tepe 0,0025 ± 0,0016 g (0,0049); HIC15 0,024 ± 0,015 (0,049); Δv 0,0002 ± 0,0002 m/s (0,0005); süre 0,26 ± 0,25 µs (0,50) | paket çözünürlüğünün yarısı (0,005 g; 0,05; 0,0005 m/s; 0,5 µs) | sağlandı |
+| Yanlış alarm (yazılımın ayrımı) | 41 kalem tıklaması | 0/41 = %0,0 (%95 GA %0,0–%8,6); özgüllük %100,0 | % ___ | hedef yok |
+| Yanlış alarm (yalnız kartın seviyesi) | aynı 41 tıklama | 4/41 = %9,8 (%95 GA %2,7–%23,1); özgüllük %90,2 | — | karşılaştırma |
+| Darbe tespit duyarlılığı (gerçek) | gerçek darbe yok | ___ | ≥ %69 | ölçülemedi |
+| Darbe tespit duyarlılığı (sentetik) | 10 darbe + 10 darbe değil | %100,0 (%95 GA %69,2–%100,0); özgüllük %100,0; doğruluk %100,0; F1 1,00 | ≥ %69 | sentetik kümede sağlandı |
+| İletişim güvenilirliği | 1468 çerçeve, 30 olay; 1 m ve 5 m (duvarsız) | CRC hatası 0; kayıp 0/1468 (%95 GA üst sınırı %0,3); eksik olay 0/30 | % ___ | hedef yok |
+| Uyarı gecikmesi, uçtan uca | 11 vuruş (saatler); 4 vuruş (video) | 372 ± 32 ms, ortanca 361 (336–445); video: ortanca 358 (332–412) | ≤ 200 ms (ekip) | **sağlanmadı** |
+| Uyarı gecikmesi, yazılımın payı | 30 olay | 7,7 ± 0,8 ms, en çok 10,4 ms | ___ | hedef yok |
+| Durağan gürültü | 60 s, 191 530 örnek | std X/Y/Z 0,2353 / 0,2554 / 0,3404 g; bileşke en çok 3,623 g | tetik eşiğinin (10 g) altında | tetiklemiyor |
+
+**Yorum.** Kart ile bağımsız hesap 41 gerçek olayın hepsinde paket çözünürlüğünün yarısı içinde
+kaldı; doğrulama zinciri gerçek kartta da tutarlı. Kalemle yapılan 41 tıklamanın hiçbiri yazılımda
+darbe sayılmadı (0/41); yalnız kartın tepe ivmeye dayalı seviyesine güvenilseydi 4/41 yanlış alarm
+oluşacaktı, bu da ayrım katmanının katkısını gösteriyor. 1 m ve 5 m'deki 1468 çerçevede paket kaybı
+ve CRC hatası görülmedi; ancak ölçüm duvarsız ve sakin bir ortamda yapıldı. Uçtan uca gecikme
+ortalama 372 ± 32 ms ile 200 ms hedefini karşılamadı; yazılımın payı yalnız 7,7 ± 0,8 ms olduğundan
+gecikmenin büyük kısmı kart tarafındaki veri toplama penceresi ve olay hesabından geliyor. Darbe
+tespit duyarlılığı yalnız sentetik kümede ölçülebildi; gerçek darbe verisinde ölçüm, kask ve manken
+düzeneği hazır olunca yapılacak.
+
+**Gecikme ölçümünün yöntemi.** Vuruşlar telefonla ağır çekimde kaydedildi; vuruş anı ses kaydındaki
+tıkın başlangıcından, ekran anı olayın tabloya geldiği ilk kareden alındı (`data/olcum/gecikme.csv`).
+Videonun ilk bölümü 4 kat yavaş, son bölümü normal hızdaydı; oran kartın ve bilgisayarın saatleriyle
+denetlendi (3,92–4,07). Ağır çekim bölümünde ses ile görüntü arasında kayma görüldüğü için o bölümün
+video süreleri kullanılmadı: 11 vuruşun gecikmesi, kartın tetik zamanı ile bilgisayarın kayıt zamanı
+arasındaki farktan hesaplandı ve iki saat arasındaki sabit fark normal hızdaki 4 vuruşun video
+ölçümüyle hizalandı.
+
 ## Simülatör ve test verisi
 
 Gerçek kart hazır olmadığı için yazılım bir **simülatörle** geliştirildi
@@ -770,7 +813,7 @@ Gerçek cihaza geçiş tek ayardır: `python araclar\simulator_dene.py --port CO
 - [x] Ham verinin filtrelenmesi (ilk sürüm)
 - [x] Darbe / darbe değil ayrımı (ilk sürüm) ve etiketli kümede duyarlılık / yanlış alarm ölçümü
 - [ ] Ayrımın gerçek etiketli kayıtlarda ölçülmesi ve eşiklerin ayarlanması
-- [ ] Uyarı gecikmesinin ölçülmesi
+- [x] Uyarı gecikmesinin ölçülmesi (uçtan uca 372 ± 32 ms; hedef 200 ms sağlanmadı)
 - [x] ~~MATLAB çapraz doğrulama~~ — danışman onayıyla kapsamdan çıkarıldı
 - [x] Kayıt protokolü
 - [x] Başarı ölçütleri için kaynaklı hedef önerisi (danışmanla kesinleşecek)
@@ -779,5 +822,6 @@ Gerçek cihaza geçiş tek ayardır: `python araclar\simulator_dene.py --port CO
 - [x] Gerçek durağan gürültü ölçümü; simülatör gürültüsü ölçülen değere güncellendi
 - [ ] Darbe ayrımının gerçek veriye göre yeniden ayarlanması (serbest düşme kuralı)
 - [x] Gerçek kartla bu uygulama üzerinden ilk canlı kayıt (10 olay, 26/26 parça, CRC 0)
-- [ ] Gerçek etiketli küme ve ölçüm (duyarlılık, yanlış alarm, gecikme)
+- [x] Ölçüm: uyum, yanlış alarm, iletişim, gecikme (breadboard ile)
+- [ ] Gerçek darbe verisinde duyarlılık (kask ve manken düzeneği bekleniyor)
 - [ ] Risk eşikleri için kaynaklı literatür taraması (danışmanla karar)

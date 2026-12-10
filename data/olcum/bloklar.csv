@@ -1,8 +1,8 @@
 ﻿blok;etiket;olay;planlanan;yapilan;not
-1;darbe;onden duz yumruk;10;;
-2;darbe;yandan krose (5 sag 5 sol);10;;
-3;darbe;alttan/ustten (5 aparkat 5 ustten);10;;
-4;darbe_degil;sensore parmakla tiklama;10;;
-5;darbe_degil;kaski birakma (bos kask 20-30 cm);10;;
-6;darbe_degil;sert bas hareketi (manken elle);10;;
-7;darbe;gecikme olcumu (videolu);10;;
+1;darbe;onden duz yumruk;10;0;kask/manken duzenegi yok, yapilmadi
+2;darbe;yandan krose (5 sag 5 sol);10;0;kask/manken duzenegi yok, yapilmadi
+3;darbe;alttan/ustten (5 aparkat 5 ustten);10;0;kask/manken duzenegi yok, yapilmadi
+4;darbe_degil;sensore tiklama (kalemle breadboard kenarina);10;30;10 olay data/gercek_kart/darbe10 + 20 olay blok4_kalem2; her vurus tek olay
+5;darbe_degil;kaski birakma (bos kask 20-30 cm);10;0;kask yok, yapilmadi
+6;darbe_degil;sert bas hareketi (manken elle);10;0;manken yok, yapilmadi
+7;darbe_degil;gecikme olcumu (videolu, kalemle);10;11;arayuzle S90 kaydi, blok7_gecikme_olaylar.csv

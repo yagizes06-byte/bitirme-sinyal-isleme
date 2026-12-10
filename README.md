@@ -9,6 +9,16 @@ Boks kaskındaki sensör kartından gelen darbe olaylarını okuyup gerçek darb
 hareketlerden ayıran, darbenin şiddetini, yönünü ve HIC15 değerini hesaplayarak sağlık ekibine
 Yeşil/Sarı/Kırmızı risk uyarısı veren sinyal işleme ve karar destek yazılımı.
 
+## Bitirme raporu ve poster
+
+[docs/Bitirme_Raporu_Yagiz_Efe_Sahin.pdf](docs/Bitirme_Raporu_Yagiz_Efe_Sahin.pdf): KKÜ Bitirme Projesi
+şablonunda rapor (Özet, Giriş, Literatür, Materyal ve Yöntem, Bulgular, Tartışma ve Sonuç, Kaynaklar,
+Ekler). Bulgular bölümündeki bütün sayılar bu depodaki kayıtlardan `araclar/olcum_ozet.py` ve
+`araclar/gecikme_hesapla.py` ile yeniden üretilebilir.
+
+[docs/Bitirme_Posteri_Yagiz_Efe_Sahin.pdf](docs/Bitirme_Posteri_Yagiz_Efe_Sahin.pdf): 70 × 110 cm poster
+(KKÜ poster kılavuzu: başlık 60 pt, bölüm başlıkları 40 pt, metin 24 pt, en çok 800 kelime).
+
 ## Sistem şeması
 
 ![Sistem şeması](docs/sistem_semasi.png)
